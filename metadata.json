@@ -1,0 +1,6 @@
+{
+  "name": "bookzora",
+  "description": "Search hundreds of airlines and compare flight prices in seconds on bookzora.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
