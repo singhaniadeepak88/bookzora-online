@@ -16,9 +16,20 @@ export function ResultsPage({
   onCurrencyChange,
   onBackHome,
 }: ResultsPageProps) {
-  // Dynamically inject the exact Travelpayouts White Label script ONLY on /results
-  // so its global CSS never conflicts with the homepage.
+  // 1. स्क्रिप्ट लोड होने से पहले सुनिश्चित करें कि URL में चुनी हुई currency मौजूद है
   useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const urlCurrency = url.searchParams.get('currency')?.toUpperCase();
+      if (urlCurrency !== currency.toUpperCase()) {
+        url.searchParams.set('currency', currency.toUpperCase());
+        window.history.replaceState({}, '', url.toString());
+      }
+    } catch {
+      // ignore URL errors
+    }
+
+    // 2. Travelpayouts White Label स्क्रिप्ट को सिर्फ़ /results पर इंजेक्ट करें
     const existing = document.querySelector('script[data-tpwl-results="true"]');
     if (existing) {
       return;
@@ -40,12 +51,12 @@ export function ResultsPage({
     return () => {
       script.remove();
     };
-  }, []);
+  }, [currency]);
 
   function handleCurrencySelect(next: CurrencyCode) {
     onCurrencyChange(next);
     const url = new URL(window.location.href);
-    url.searchParams.set('currency', next);
+    url.searchParams.set('currency', next.toUpperCase());
     window.location.replace(url.toString());
   }
 
