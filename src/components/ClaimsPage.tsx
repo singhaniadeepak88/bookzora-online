@@ -3,16 +3,25 @@ import { CurrencyCode } from '../data/routes';
 import { AFFILIATE_LINK_PROPS, PARTNERS } from '../config/partners';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { CountryOption, LanguageCode } from '../utils/i18n';
 
 interface ClaimsPageProps {
   currency: CurrencyCode;
+  countryCode: string;
+  language: LanguageCode;
   onCurrencyChange: (code: CurrencyCode) => void;
+  onCountryChange: (country: CountryOption) => void;
+  onLanguageChange: (lang: LanguageCode) => void;
   onBackHome: () => void;
 }
 
 export function ClaimsPage({
   currency,
+  countryCode,
+  language,
   onCurrencyChange,
+  onCountryChange,
+  onLanguageChange,
   onBackHome,
 }: ClaimsPageProps) {
   const claimPartners = [PARTNERS.claims.airhelp, PARTNERS.claims.compensair];
@@ -21,7 +30,11 @@ export function ClaimsPage({
     <div className="min-h-screen flex flex-col bg-[#F4F7FA] text-[#0F172A] overflow-x-hidden">
       <Header
         currency={currency}
+        countryCode={countryCode}
+        language={language}
         onCurrencyChange={onCurrencyChange}
+        onCountryChange={onCountryChange}
+        onLanguageChange={onLanguageChange}
         onFlightsClick={onBackHome}
       />
 

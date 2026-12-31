@@ -3,10 +3,16 @@ import { ArrowLeft, ExternalLink, ShieldAlert } from 'lucide-react';
 import { CurrencyCode } from '../data/routes';
 import { AFFILIATE_LINK_PROPS, PARTNERS } from '../config/partners';
 import { Header } from './Header';
+import { ResultsDateSlider } from './ResultsDateSlider';
+import { CountryOption, LanguageCode } from '../utils/i18n';
 
 interface ResultsPageProps {
   currency: CurrencyCode;
+  countryCode: string;
+  language: LanguageCode;
   onCurrencyChange: (code: CurrencyCode) => void;
+  onCountryChange: (country: CountryOption) => void;
+  onLanguageChange: (lang: LanguageCode) => void;
   onBackHome: () => void;
 }
 
@@ -14,7 +20,11 @@ const TPWL_SCRIPT_SRC = 'https://tpwidg.com/wl_web/main.js?wl_id=26597';
 
 export function ResultsPage({
   currency,
+  countryCode,
+  language,
   onCurrencyChange,
+  onCountryChange,
+  onLanguageChange,
   onBackHome,
 }: ResultsPageProps) {
   // 1. स्क्रिप्ट लोड होने से पहले सुनिश्चित करें कि URL में चुनी हुई currency मौजूद है
@@ -22,15 +32,18 @@ export function ResultsPage({
     try {
       const url = new URL(window.location.href);
       const urlCurrency = url.searchParams.get('currency')?.toUpperCase();
-      if (urlCurrency !== currency.toUpperCase()) {
+      if (!urlCurrency && currency) {
         url.searchParams.set('currency', currency.toUpperCase());
+        window.history.replaceState({}, '', url.toString());
+      } else if (urlCurrency && urlCurrency !== url.searchParams.get('currency')) {
+        url.searchParams.set('currency', urlCurrency);
         window.history.replaceState({}, '', url.toString());
       }
     } catch {
       // ignore URL errors
     }
 
-    // 2. Travelpayouts White Label स्क्रिप्ट को सिर्फ़ /results पर इंजेक्ट करें
+    // 2. Travelpayouts White Label स्क्रिप्ट को सिर्फ़ /results पर एक बार इंजेक्ट करें
     const existing = document.querySelector('script[data-tpwl-results="true"]');
     if (existing) {
       return;
@@ -52,7 +65,9 @@ export function ResultsPage({
     return () => {
       script.remove();
     };
-  }, [currency]);
+    // Intentionally run once on mount so currency updates use full reload in handleCurrencySelect
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleCurrencySelect(next: CurrencyCode) {
     onCurrencyChange(next);
@@ -82,7 +97,16 @@ export function ResultsPage({
 
       <Header
         currency={currency}
+        countryCode={countryCode}
+        language={language}
         onCurrencyChange={handleCurrencySelect}
+        onCountryChange={(country) => {
+          onCountryChange(country);
+          const url = new URL(window.location.href);
+          url.searchParams.set('currency', country.currency.toUpperCase());
+          window.location.replace(url.toString());
+        }}
+        onLanguageChange={onLanguageChange}
         onFlightsClick={onBackHome}
       />
 
@@ -99,6 +123,8 @@ export function ResultsPage({
               <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
             </button>
           </div>
+
+          <ResultsDateSlider currency={currency} />
 
           <div
             id="tpwl-tickets"

@@ -32,9 +32,13 @@ import {
   FALLBACK_AIRPORTS,
   filterFallbackAirports,
   formatAirportDisplay,
+  getDateOffsetIso,
+  loadLastFlightSearch,
+  saveLastFlightSearch,
   searchAirports,
   TripType,
 } from '../utils/flightSearch';
+import { CalendarMode, PriceCalendar } from './PriceCalendar';
 
 interface SearchCardProps {
   fromAirport: AirportOption | null;
@@ -43,15 +47,6 @@ interface SearchCardProps {
   onToChange: (airport: AirportOption | null) => void;
   currency: CurrencyCode;
   cardRef?: React.RefObject<HTMLDivElement | null>;
-}
-
-function getDateOffsetIso(daysAhead: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + daysAhead);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }
 
 function formatReadableDate(iso: string): string {
@@ -64,6 +59,22 @@ function formatReadableDate(iso: string): string {
     day: 'numeric',
     month: 'short',
   });
+}
+
+function resolveCalendarIataCode(
+  selected: AirportOption | null,
+  rawQuery: string
+): string | undefined {
+  if (selected?.code) return selected.code.toUpperCase();
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return undefined;
+  const upper = trimmed.toUpperCase();
+  if (/^[A-Z]{3}$/.test(upper)) return upper;
+  const parenMatch = upper.match(/\(([A-Z]{3})\)/);
+  if (parenMatch?.[1]) return parenMatch[1];
+  const lower = trimmed.toLowerCase();
+  const cityMatch = FALLBACK_AIRPORTS.find((a) => a.city.toLowerCase() === lower);
+  return cityMatch?.code;
 }
 
 const CABIN_CLASSES: CabinClass[] = ['Economy', 'Premium Economy', 'Business', 'First'];
@@ -126,12 +137,13 @@ export function SearchCard({
   cardRef,
 }: SearchCardProps) {
   const todayIso = getDateOffsetIso(0);
+  const [savedSearch] = useState(() => loadLastFlightSearch());
 
   const [activeTab, setActiveTab] = useState<'flights' | 'hotels' | 'activities' | 'bus'>('flights');
   const [activityCategory, setActivityCategory] = useState<ActivityCategory>('All');
-  const [tripType, setTripType] = useState<TripType>('ONE WAY');
+  const [tripType, setTripType] = useState<TripType>(() => savedSearch?.tripType ?? 'ONE WAY');
 
-  // Input query text synced with selected airport objects (starts empty)
+  // Input query text synced with selected airport objects (restored from last search if present)
   const [fromQuery, setFromQuery] = useState(() => formatAirportDisplay(fromAirport));
   const [toQuery, setToQuery] = useState(() => formatAirportDisplay(toAirport));
 
@@ -148,14 +160,36 @@ export function SearchCard({
     }
   }, [toAirport]);
 
-  const [departureDate, setDepartureDate] = useState(() => getDateOffsetIso(1)); // tomorrow
-  const [returnDate, setReturnDate] = useState(() => getDateOffsetIso(8));
+  const [departureDate, setDepartureDate] = useState(
+    () => savedSearch?.departureDate ?? getDateOffsetIso(1)
+  );
+  const [returnDate, setReturnDate] = useState(
+    () => savedSearch?.returnDate ?? getDateOffsetIso(8)
+  );
+  const [openCalendar, setOpenCalendar] = useState<CalendarMode | null>(null);
 
-  const [adults, setAdults] = useState(1);
-  const [children, setChildren] = useState(0);
-  const [infants, setInfants] = useState(0);
-  const [cabinClass, setCabinClass] = useState<CabinClass>('Economy');
+  const [adults, setAdults] = useState(() => savedSearch?.adults ?? 1);
+  const [children, setChildren] = useState(() => savedSearch?.children ?? 0);
+  const [infants, setInfants] = useState(() => savedSearch?.infants ?? 0);
+  const [cabinClass, setCabinClass] = useState<CabinClass>(
+    () => savedSearch?.cabinClass ?? 'Economy'
+  );
   const [travellerOpen, setTravellerOpen] = useState(false);
+
+  // Keep last search form persisted in sessionStorage so returning from /results never resets it
+  useEffect(() => {
+    saveLastFlightSearch({
+      fromAirport,
+      toAirport,
+      tripType,
+      departureDate,
+      returnDate,
+      adults,
+      children,
+      infants,
+      cabinClass,
+    });
+  }, [fromAirport, toAirport, tripType, departureDate, returnDate, adults, children, infants, cabinClass]);
 
   const [activeField, setActiveField] = useState<'from' | 'to' | null>(null);
   const [fromResults, setFromResults] = useState<AirportOption[]>(() => FALLBACK_AIRPORTS.slice(0, 8));
@@ -385,6 +419,17 @@ export function SearchCard({
 
     // Full navigation to /results guarantees #tpwl-tickets is in the DOM before
     // the Travelpayouts White Label script initializes with the exact query params.
+    saveLastFlightSearch({
+      fromAirport: resolvedFrom,
+      toAirport: resolvedTo,
+      tripType,
+      departureDate,
+      returnDate: returnDate >= departureDate ? returnDate : departureDate,
+      adults,
+      children,
+      infants,
+      cabinClass,
+    });
     try {
       sessionStorage.setItem('bookzora_currency', currency);
     } catch {
@@ -760,12 +805,28 @@ export function SearchCard({
 
               {/* DEPARTURE (+ RETURN ONLY WHEN ROUND TRIP) */}
               <div
-                className={`grid gap-2.5 md:col-span-3 ${
+                className={`relative grid gap-2.5 md:col-span-3 ${
                   tripType === 'ROUND TRIP' ? 'grid-cols-2' : 'grid-cols-1'
                 }`}
               >
                 <div className="relative">
-                  <div className="relative flex h-[56px] w-full items-center justify-between rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 transition-colors hover:border-[#94A3B8] focus-within:border-[#0B5ED7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0B5ED7]/15">
+                  <button
+                    id="input-departure"
+                    type="button"
+                    onClick={() => {
+                      setActiveField(null);
+                      setTravellerOpen(false);
+                      setOpenCalendar((curr) => (curr === 'departure' ? null : 'departure'));
+                    }}
+                    aria-expanded={openCalendar === 'departure'}
+                    aria-haspopup="dialog"
+                    aria-label={`Departure date ${formatReadableDate(departureDate)}`}
+                    className={`flex h-[56px] w-full items-center justify-between rounded-[12px] border px-3.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]/15 ${
+                      openCalendar === 'departure'
+                        ? 'border-[#0B5ED7] bg-white ring-2 ring-[#0B5ED7]/15'
+                        : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#94A3B8]'
+                    }`}
+                  >
                     <div className="flex flex-col justify-center min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
                         DEPARTURE
@@ -775,28 +836,28 @@ export function SearchCard({
                       </span>
                     </div>
                     <Calendar className="h-4 w-4 text-[#0B5ED7] shrink-0 ml-1 pointer-events-none" />
-                    <input
-                      id="input-departure"
-                      type="date"
-                      value={departureDate}
-                      min={todayIso}
-                      onChange={(e) => {
-                        const nextDep = e.target.value;
-                        if (!nextDep) return;
-                        setDepartureDate(nextDep);
-                        if (returnDate < nextDep) {
-                          setReturnDate(nextDep);
-                        }
-                      }}
-                      aria-label="Departure date"
-                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                    />
-                  </div>
+                  </button>
                 </div>
 
                 {tripType === 'ROUND TRIP' && (
                   <div className="relative">
-                    <div className="relative flex h-[56px] w-full items-center justify-between rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 transition-colors hover:border-[#94A3B8] focus-within:border-[#0B5ED7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0B5ED7]/15">
+                    <button
+                      id="input-return"
+                      type="button"
+                      onClick={() => {
+                        setActiveField(null);
+                        setTravellerOpen(false);
+                        setOpenCalendar((curr) => (curr === 'return' ? null : 'return'));
+                      }}
+                      aria-expanded={openCalendar === 'return'}
+                      aria-haspopup="dialog"
+                      aria-label={`Return date ${formatReadableDate(returnDate)}`}
+                      className={`flex h-[56px] w-full items-center justify-between rounded-[12px] border px-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]/15 ${
+                        openCalendar === 'return'
+                          ? 'border-[#0B5ED7] bg-white ring-2 ring-[#0B5ED7]/15'
+                          : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#94A3B8]'
+                      }`}
+                    >
                       <div className="flex flex-col justify-center min-w-0">
                         <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
                           RETURN
@@ -806,22 +867,30 @@ export function SearchCard({
                         </span>
                       </div>
                       <Calendar className="h-4 w-4 text-[#0B5ED7] shrink-0 ml-1 pointer-events-none" />
-                      <input
-                        id="input-return"
-                        type="date"
-                        value={returnDate}
-                        min={departureDate || todayIso}
-                        onChange={(e) => {
-                          const nextRet = e.target.value;
-                          if (!nextRet) return;
-                          setReturnDate(nextRet < departureDate ? departureDate : nextRet);
-                        }}
-                        aria-label="Return date"
-                        className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                      />
-                    </div>
+                    </button>
                   </div>
                 )}
+
+                <PriceCalendar
+                  open={openCalendar !== null}
+                  mode={openCalendar ?? 'departure'}
+                  selectedDate={openCalendar === 'return' ? returnDate : departureDate}
+                  minDate={openCalendar === 'return' ? departureDate || todayIso : todayIso}
+                  originCode={resolveCalendarIataCode(fromAirport, fromQuery)}
+                  destinationCode={resolveCalendarIataCode(toAirport, toQuery)}
+                  currency={currency}
+                  onSelect={(nextIso) => {
+                    if (openCalendar === 'return') {
+                      setReturnDate(nextIso < departureDate ? departureDate : nextIso);
+                    } else {
+                      setDepartureDate(nextIso);
+                      if (returnDate < nextIso) {
+                        setReturnDate(nextIso);
+                      }
+                    }
+                  }}
+                  onClose={() => setOpenCalendar(null)}
+                />
               </div>
 
               {/* TRAVELLERS & CLASS */}

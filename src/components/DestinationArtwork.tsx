@@ -1,6 +1,14 @@
 import { useMemo } from 'react';
 
-export type ArtworkVariant = 'bangkok' | 'mumbai' | 'doha' | 'singapore' | 'goa';
+export type ArtworkVariant =
+  | 'bangkok'
+  | 'mumbai'
+  | 'doha'
+  | 'singapore'
+  | 'goa'
+  | 'paris'
+  | 'europe'
+  | 'istanbul';
 
 interface DestinationArtworkProps {
   variant: ArtworkVariant;
@@ -40,6 +48,24 @@ const ARTWORK_PALETTES: Record<
     glow: '#FED7AA',
     silhouette: '#0B1F33',
     water: 'rgba(254, 215, 170, 0.28)',
+  },
+  paris: {
+    bg: 'linear-gradient(160deg, #172554 0%, #3730A3 48%, #F472B6 100%)',
+    glow: '#FBCFE8',
+    silhouette: '#0F172A',
+    water: 'rgba(251, 207, 232, 0.24)',
+  },
+  europe: {
+    bg: 'linear-gradient(160deg, #0B1E3A 0%, #1D4ED8 54%, #38BDF8 100%)',
+    glow: '#BAE6FD',
+    silhouette: '#08162B',
+    water: 'rgba(186, 230, 253, 0.24)',
+  },
+  istanbul: {
+    bg: 'linear-gradient(160deg, #1E1B4B 0%, #9A3412 56%, #F59E0B 100%)',
+    glow: '#FDE68A',
+    silhouette: '#141026',
+    water: 'rgba(253, 230, 138, 0.22)',
   },
 };
 
@@ -96,6 +122,28 @@ export function DestinationArtwork({ variant, alt }: DestinationArtworkProps) {
             <path d="M252 40 Q262 24 274 28 Q261 31 251 41 Z" />
             <path d="M252 40 Q238 24 226 32 Q240 33 251 41 Z" />
             <path d="M252 40 Q232 40 226 52 Q238 45 251 42 Z" />
+          </>
+        );
+      case 'paris':
+        return (
+          <>
+            {/* Eiffel Tower + Haussmann rooftops */}
+            <path d="M0 120 L0 94 L32 94 L32 82 L68 82 L68 94 L112 94 L128 74 L138 48 L145 22 L150 14 L155 22 L162 48 L172 74 L188 94 L224 94 L224 84 L262 84 L262 94 L300 94 L300 120 Z" />
+            <path d="M138 94 Q150 78 162 94 Z" fill={palette.glow} opacity="0.45" />
+          </>
+        );
+      case 'europe':
+        return (
+          <>
+            {/* Historic cathedral spires & canal houses */}
+            <path d="M0 120 L0 92 L22 92 L22 72 L38 72 L38 92 L58 92 L64 60 L70 92 L88 92 L88 68 L112 68 L112 92 L134 92 L144 48 L152 34 L160 48 L170 92 L192 92 L192 74 L218 74 L218 92 L238 92 L244 64 L250 92 L272 92 L272 78 L300 78 L300 120 Z" />
+          </>
+        );
+      case 'istanbul':
+        return (
+          <>
+            {/* Bosphorus mosque domes & minarets */}
+            <path d="M0 120 L0 96 L42 96 L45 48 L48 96 L68 96 Q82 68 96 96 L112 96 Q150 48 188 96 L204 96 Q218 68 232 96 L252 96 L255 48 L258 96 L300 96 L300 120 Z" />
           </>
         );
     }

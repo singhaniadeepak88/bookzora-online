@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import {
   CURRENCIES,
   CurrencyCode,
+  detectCountryCodeFromTimezone,
   detectRegionFromTimezone,
   RegionKey,
   RouteItem,
   routesByRegion,
 } from './data/routes';
-import { AirportOption, detectUserLocation } from './utils/flightSearch';
+import {
+  AirportOption,
+  detectCurrencyFromTimezone,
+  detectUserLocation,
+  loadLastFlightSearch,
+} from './utils/flightSearch';
 import { Header } from './components/Header';
 import { HeroBanner } from './components/HeroBanner';
 import { SearchCard } from './components/SearchCard';
@@ -18,15 +24,25 @@ import { WhyBookzora } from './components/WhyBookzora';
 import { Footer } from './components/Footer';
 import { ResultsPage } from './components/ResultsPage';
 import { ClaimsPage } from './components/ClaimsPage';
+import {
+  applyDocumentLanguage,
+  COUNTRY_STORAGE_KEY,
+  CountryOption,
+  getSavedCountry,
+  getSavedLanguage,
+  LANGUAGE_STORAGE_KEY,
+  LanguageCode,
+} from './utils/i18n';
 
 const CURRENCY_STORAGE_KEY = 'bookzora_currency';
+const CURRENCY_MANUAL_KEY = 'bookzora_currency_manual';
 
 function isValidCurrency(code: string | null): code is CurrencyCode {
   if (!code) return false;
   return CURRENCIES.some((c) => c.code === code.toUpperCase());
 }
 
-function getInitialCurrency(regionKey: RegionKey): CurrencyCode {
+function getInitialCurrency(onResults: boolean): CurrencyCode {
   try {
     const params = new URLSearchParams(window.location.search);
     const urlCurrency = params.get('currency')?.toUpperCase() ?? null;
@@ -34,20 +50,24 @@ function getInitialCurrency(regionKey: RegionKey): CurrencyCode {
       return urlCurrency;
     }
     const saved = sessionStorage.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() ?? null;
-    if (isValidCurrency(saved)) {
+    const isManual = sessionStorage.getItem(CURRENCY_MANUAL_KEY) === '1';
+    if (isValidCurrency(saved) && (isManual || onResults)) {
       return saved;
     }
   } catch {
     // ignore storage/url errors
   }
-  return routesByRegion[regionKey].defaultCurrency;
+  return detectCurrencyFromTimezone();
 }
 
-function hasSavedOrUrlCurrency(): boolean {
+function hasManualOrUrlCurrency(): boolean {
   try {
     const params = new URLSearchParams(window.location.search);
     if (isValidCurrency(params.get('currency')?.toUpperCase() ?? null)) return true;
-    if (isValidCurrency(sessionStorage.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() ?? null)) {
+    if (
+      sessionStorage.getItem(CURRENCY_MANUAL_KEY) === '1' &&
+      isValidCurrency(sessionStorage.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() ?? null)
+    ) {
       return true;
     }
   } catch {
@@ -67,15 +87,30 @@ function isClaimsPathname(pathname: string): boolean {
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [regionKey, setRegionKey] = useState<RegionKey>(() => detectRegionFromTimezone());
-  const [currency, setCurrency] = useState<CurrencyCode>(() =>
-    getInitialCurrency(detectRegionFromTimezone())
+  const [countryCode, setCountryCode] = useState<string>(
+    () => getSavedCountry() ?? detectCountryCodeFromTimezone() ?? 'US'
   );
-  const [fromAirport, setFromAirport] = useState<AirportOption | null>(null);
-  const [toAirport, setToAirport] = useState<AirportOption | null>(null);
+  const [routeCountryCode, setRouteCountryCode] = useState<string | null>(
+    () => getSavedCountry() ?? detectCountryCodeFromTimezone()
+  );
+  const [language, setLanguage] = useState<LanguageCode>(() => getSavedLanguage());
+  const [currency, setCurrency] = useState<CurrencyCode>(() =>
+    getInitialCurrency(isResultsPathname(window.location.pathname))
+  );
+  const [fromAirport, setFromAirport] = useState<AirportOption | null>(
+    () => loadLastFlightSearch()?.fromAirport ?? null
+  );
+  const [toAirport, setToAirport] = useState<AirportOption | null>(
+    () => loadLastFlightSearch()?.toAirport ?? null
+  );
 
   const searchCardRef = useRef<HTMLDivElement>(null);
-  const userOverrodeRegion = useRef(false);
-  const userOverrodeCurrency = useRef(hasSavedOrUrlCurrency());
+  const userOverrodeRegion = useRef(Boolean(getSavedCountry()));
+  const userOverrodeCurrency = useRef(hasManualOrUrlCurrency());
+
+  useEffect(() => {
+    applyDocumentLanguage(language);
+  }, [language]);
 
   const onResultsPage = isResultsPathname(pathname);
   const onClaimsPage = isClaimsPathname(pathname);
@@ -100,7 +135,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [onResultsPage]);
 
-  // Silent IP-based location detection on homepage load (no permission popup)
+  // Silent country detection (/api/geo -> ipwho.is -> ipapi.co) on homepage load
   useEffect(() => {
     if (onResultsPage || onClaimsPage) return;
     const controller = new AbortController();
@@ -109,9 +144,18 @@ export default function App() {
       if (!detected || controller.signal.aborted) return;
       if (!userOverrodeRegion.current) {
         setRegionKey(detected.regionKey);
+        if (detected.countryCode) {
+          setCountryCode(detected.countryCode);
+          setRouteCountryCode(detected.countryCode);
+        }
       }
       if (!userOverrodeCurrency.current) {
         setCurrency(detected.currency);
+        try {
+          sessionStorage.setItem(CURRENCY_STORAGE_KEY, detected.currency);
+        } catch {
+          // ignore storage restrictions
+        }
       }
     });
 
@@ -127,6 +171,7 @@ export default function App() {
     setCurrency(next);
     try {
       sessionStorage.setItem(CURRENCY_STORAGE_KEY, next);
+      sessionStorage.setItem(CURRENCY_MANUAL_KEY, '1');
       const url = new URL(window.location.href);
       url.searchParams.set('currency', next);
       window.history.replaceState({}, '', url.toString());
@@ -137,8 +182,32 @@ export default function App() {
 
   function handleRegionChange(nextRegion: RegionKey) {
     userOverrodeRegion.current = true;
+    setRouteCountryCode(null);
     setRegionKey(nextRegion);
     handleCurrencyChange(routesByRegion[nextRegion].defaultCurrency);
+  }
+
+  function handleCountryChange(country: CountryOption) {
+    userOverrodeRegion.current = true;
+    setCountryCode(country.code);
+    setRouteCountryCode(country.code);
+    setRegionKey(country.regionKey);
+    try {
+      localStorage.setItem(COUNTRY_STORAGE_KEY, country.code);
+    } catch {
+      // ignore storage restrictions
+    }
+    handleCurrencyChange(country.currency);
+  }
+
+  function handleLanguageChange(nextLang: LanguageCode) {
+    setLanguage(nextLang);
+    applyDocumentLanguage(nextLang);
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLang);
+    } catch {
+      // ignore storage restrictions
+    }
   }
 
   function handleSelectRoute(route: RouteItem) {
@@ -160,12 +229,13 @@ export default function App() {
   }
 
   function handleBackHome() {
+    const query = userOverrodeCurrency.current ? `?currency=${encodeURIComponent(currency)}` : '';
     try {
       sessionStorage.setItem(CURRENCY_STORAGE_KEY, currency);
     } catch {
       // ignore
     }
-    window.location.assign('/');
+    window.location.assign(`/${query}`);
   }
 
   function handleOpenClaims() {
@@ -184,7 +254,11 @@ export default function App() {
     return (
       <ResultsPage
         currency={currency}
+        countryCode={countryCode}
+        language={language}
         onCurrencyChange={handleCurrencyChange}
+        onCountryChange={handleCountryChange}
+        onLanguageChange={handleLanguageChange}
         onBackHome={handleBackHome}
       />
     );
@@ -194,7 +268,11 @@ export default function App() {
     return (
       <ClaimsPage
         currency={currency}
+        countryCode={countryCode}
+        language={language}
         onCurrencyChange={handleCurrencyChange}
+        onCountryChange={handleCountryChange}
+        onLanguageChange={handleLanguageChange}
         onBackHome={handleBackFromClaims}
       />
     );
@@ -204,7 +282,11 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F4F7FA] text-[#0F172A] overflow-x-hidden">
       <Header
         currency={currency}
+        countryCode={countryCode}
+        language={language}
         onCurrencyChange={handleCurrencyChange}
+        onCountryChange={handleCountryChange}
+        onLanguageChange={handleLanguageChange}
         onFlightsClick={scrollToSearch}
       />
 
@@ -222,6 +304,7 @@ export default function App() {
         <TrustBadges />
         <PopularRoutes
           regionKey={regionKey}
+          detectedCountryCode={routeCountryCode}
           onRegionChange={handleRegionChange}
           onSelectRoute={handleSelectRoute}
         />
