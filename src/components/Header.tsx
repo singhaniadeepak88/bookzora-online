@@ -31,7 +31,12 @@ export function Header({ currency, onCurrencyChange, onFlightsClick }: HeaderPro
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            if (window.location.pathname === '/results' || window.location.pathname.startsWith('/results/')) {
+            if (
+              window.location.pathname === '/results' ||
+              window.location.pathname.startsWith('/results/') ||
+              window.location.pathname === '/claims' ||
+              window.location.pathname.startsWith('/claims/')
+            ) {
               onFlightsClick();
             } else {
               window.scrollTo({ top: 0, behavior: 'smooth' });

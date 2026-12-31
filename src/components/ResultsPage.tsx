@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ExternalLink, ShieldAlert } from 'lucide-react';
 import { CurrencyCode } from '../data/routes';
+import { AFFILIATE_LINK_PROPS, PARTNERS } from '../config/partners';
 import { Header } from './Header';
 
 interface ResultsPageProps {
@@ -103,6 +104,46 @@ export function ResultsPage({
             id="tpwl-tickets"
             className="w-full max-w-full overflow-x-hidden m-0 pt-0 px-0 sm:px-2"
           />
+
+          <aside
+            aria-label="Flight delay and cancellation help"
+            className="mx-4 my-6 sm:mx-2 rounded-[16px] bg-white border border-[#E2E8F0] p-4 shadow-[0_4px_14px_rgba(15,23,42,0.04)]"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0B5ED7]">
+                  <ShieldAlert className="h-4.5 w-4.5" strokeWidth={2.1} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[13px] sm:text-[14px] font-bold text-[#0F172A]">
+                    Flight delayed or cancelled?
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-[#64748B]">
+                    Check passenger rights and potential compensation with our claims partners.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href={PARTNERS.claims.airhelp.url}
+                  {...AFFILIATE_LINK_PROPS}
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-3 text-[12px] font-bold text-[#0B5ED7] hover:bg-[#0B5ED7] hover:text-white hover:border-[#0B5ED7] transition-colors whitespace-nowrap"
+                >
+                  <span>{PARTNERS.claims.airhelp.name}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
+                <a
+                  href={PARTNERS.claims.compensair.url}
+                  {...AFFILIATE_LINK_PROPS}
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 text-[12px] font-bold text-[#1E293B] hover:border-[#0B5ED7] hover:text-[#0B5ED7] transition-colors whitespace-nowrap"
+                >
+                  <span>{PARTNERS.claims.compensair.name}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
+              </div>
+            </div>
+          </aside>
         </div>
       </main>
     </div>

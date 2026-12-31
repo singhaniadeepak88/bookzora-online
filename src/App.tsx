@@ -11,11 +11,13 @@ import { AirportOption, detectUserLocation } from './utils/flightSearch';
 import { Header } from './components/Header';
 import { HeroBanner } from './components/HeroBanner';
 import { SearchCard } from './components/SearchCard';
+import { TravelEssentials } from './components/TravelEssentials';
 import { TrustBadges } from './components/TrustBadges';
 import { PopularRoutes } from './components/PopularRoutes';
 import { WhyBookzora } from './components/WhyBookzora';
 import { Footer } from './components/Footer';
 import { ResultsPage } from './components/ResultsPage';
+import { ClaimsPage } from './components/ClaimsPage';
 
 const CURRENCY_STORAGE_KEY = 'bookzora_currency';
 
@@ -58,6 +60,10 @@ function isResultsPathname(pathname: string): boolean {
   return pathname === '/results' || pathname.startsWith('/results/');
 }
 
+function isClaimsPathname(pathname: string): boolean {
+  return pathname === '/claims' || pathname.startsWith('/claims/');
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [regionKey, setRegionKey] = useState<RegionKey>(() => detectRegionFromTimezone());
@@ -72,6 +78,7 @@ export default function App() {
   const userOverrodeCurrency = useRef(hasSavedOrUrlCurrency());
 
   const onResultsPage = isResultsPathname(pathname);
+  const onClaimsPage = isClaimsPathname(pathname);
 
   // Sync route on browser back/forward navigation
   useEffect(() => {
@@ -95,7 +102,7 @@ export default function App() {
 
   // Silent IP-based location detection on homepage load (no permission popup)
   useEffect(() => {
-    if (onResultsPage) return;
+    if (onResultsPage || onClaimsPage) return;
     const controller = new AbortController();
 
     detectUserLocation(controller.signal).then((detected) => {
@@ -109,7 +116,7 @@ export default function App() {
     });
 
     return () => controller.abort();
-  }, [onResultsPage]);
+  }, [onResultsPage, onClaimsPage]);
 
   function scrollToSearch() {
     searchCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -161,12 +168,34 @@ export default function App() {
     window.location.assign('/');
   }
 
+  function handleOpenClaims() {
+    window.history.pushState({}, '', '/claims');
+    setPathname('/claims');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function handleBackFromClaims() {
+    window.history.pushState({}, '', '/');
+    setPathname('/');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   if (onResultsPage) {
     return (
       <ResultsPage
         currency={currency}
         onCurrencyChange={handleCurrencyChange}
         onBackHome={handleBackHome}
+      />
+    );
+  }
+
+  if (onClaimsPage) {
+    return (
+      <ClaimsPage
+        currency={currency}
+        onCurrencyChange={handleCurrencyChange}
+        onBackHome={handleBackFromClaims}
       />
     );
   }
@@ -189,6 +218,7 @@ export default function App() {
           currency={currency}
           cardRef={searchCardRef}
         />
+        <TravelEssentials onOpenClaims={handleOpenClaims} />
         <TrustBadges />
         <PopularRoutes
           regionKey={regionKey}
