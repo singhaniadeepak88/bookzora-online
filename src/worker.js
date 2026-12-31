@@ -25,10 +25,20 @@ function normalizeAirportCode(raw, fallback) {
   return /^[A-Z]{3}$/.test(code) ? code : fallback;
 }
 
+function normalizeMonth(raw) {
+  const value = String(raw || "").trim();
+  if (/^\d{4}-\d{2}$/.test(value)) return value;
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // 1. Existing /api/deals endpoint
     if (url.pathname === "/api/deals") {
       const origin = normalizeAirportCode(url.searchParams.get("origin"), "DEL");
       const destination = normalizeAirportCode(url.searchParams.get("destination"), "DXB");
@@ -84,7 +94,6 @@ export default {
         const payload = await res.json();
         const rawItems = Array.isArray(payload?.data) ? payload.data : [];
 
-        // Strict currency filter: sirf wahi items rakhein jinki currency requested currency se match kare
         const strictDeals = rawItems
           .filter((item) => {
             const itemCurrency = String(item?.currency || currency).trim().toUpperCase();
@@ -120,6 +129,112 @@ export default {
           }),
           {
             status: 502,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "no-store",
+            },
+          }
+        );
+      }
+    }
+
+    // 2. New /api/calendar endpoint for Green/Orange/Red price calendar
+    if (url.pathname === "/api/calendar") {
+      const origin = normalizeAirportCode(url.searchParams.get("origin"), "DEL");
+      const destination = normalizeAirportCode(url.searchParams.get("destination"), "DXB");
+      const currency = normalizeCurrency(url.searchParams.get("currency"));
+      const month = normalizeMonth(url.searchParams.get("month"));
+
+      const token = env.TRAVELPAYOUTS_TOKEN;
+      if (!token) {
+        return new Response(
+          JSON.stringify({
+            error: "TRAVELPAYOUTS_TOKEN abhi Worker mein set nahi hua hai.",
+          }),
+          {
+            status: 500,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "no-store",
+            },
+          }
+        );
+      }
+
+      const apiUrl =
+        `https://api.travelpayouts.com/aviasales/v3/grouped_prices` +
+        `?origin=${encodeURIComponent(origin)}` +
+        `&destination=${encodeURIComponent(destination)}` +
+        `&departure_at=${encodeURIComponent(month)}` +
+        `&group_by=departure_at` +
+        `&currency=${encodeURIComponent(currency)}` +
+        `&token=${encodeURIComponent(token)}`;
+
+      try {
+        const res = await fetch(apiUrl, {
+          headers: { Accept: "application/json" },
+        });
+
+        if (!res.ok) {
+          return new Response(
+            JSON.stringify({
+              origin,
+              destination,
+              currency,
+              month,
+              prices: {},
+            }),
+            {
+              status: 200,
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": "no-store",
+              },
+            }
+          );
+        }
+
+        const payload = await res.json();
+        const rawMap = payload?.data && typeof payload.data === "object" ? payload.data : {};
+        const prices = {};
+
+        for (const [dateKey, entry] of Object.entries(rawMap)) {
+          const price = Number(entry?.price);
+          if (!Number.isFinite(price) || price <= 0) continue;
+          const isoDate = String(dateKey).slice(0, 10);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+            prices[isoDate] = Math.round(price);
+          }
+        }
+
+        return new Response(
+          JSON.stringify({
+            origin,
+            destination,
+            currency,
+            month,
+            prices,
+          }),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "public, max-age=1800",
+              "Vary": "Accept-Encoding",
+            },
+          }
+        );
+      } catch {
+        return new Response(
+          JSON.stringify({
+            origin,
+            destination,
+            currency,
+            month,
+            prices: {},
+          }),
+          {
+            status: 200,
             headers: {
               "Content-Type": "application/json; charset=utf-8",
               "Cache-Control": "no-store",
