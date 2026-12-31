@@ -1,12 +1,14 @@
 import { Check } from 'lucide-react';
+import { getTranslations, LanguageCode } from '../utils/i18n';
 
-const REASONS = [
-  'Compare hundreds of airlines',
-  'Prices in your currency',
-  'Book on trusted partner websites',
-];
+interface WhyBookzoraProps {
+  language?: LanguageCode;
+}
 
-export function WhyBookzora() {
+export function WhyBookzora({ language = 'en' }: WhyBookzoraProps) {
+  const t = getTranslations(language);
+  const reasons = [t.why1, t.why2, t.why3];
+
   return (
     <section
       aria-labelledby="why-bookzora-heading"
@@ -17,11 +19,11 @@ export function WhyBookzora() {
           id="why-bookzora-heading"
           className="text-[18px] sm:text-[20px] font-bold tracking-[-0.015em] text-[#0F172A]"
         >
-          Why bookzora
+          {t.whyTitle}
         </h2>
 
         <ul className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5">
-          {REASONS.map((text) => (
+          {reasons.map((text) => (
             <li key={text} className="flex items-start gap-2.5">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0B5ED7]">
                 <Check className="h-3.5 w-3.5" strokeWidth={2.75} />

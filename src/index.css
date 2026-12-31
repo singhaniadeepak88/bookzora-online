@@ -194,10 +194,10 @@ header[data-bookzora-header] button[data-bookzora-currency-btn] {
 
 header[data-bookzora-header] [data-bookzora-globe-menu] {
   position: absolute !important;
-  right: 0 !important;
+  inset-inline-end: 0 !important;
   margin-top: 8px !important;
-  width: 256px !important;
-  padding: 12px !important;
+  width: 272px !important;
+  padding: 10px !important;
   border-radius: 16px !important;
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
@@ -208,13 +208,25 @@ header[data-bookzora-header] [data-bookzora-globe-menu] {
 
 header[data-bookzora-header] [data-bookzora-globe-heading] {
   margin: 0 !important;
-  padding: 0 4px 6px 4px !important;
-  font-size: 10.5px !important;
+  padding: 0 !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  text-transform: uppercase !important;
-  color: #64748b !important;
-  line-height: 1.2 !important;
+  color: #0f172a !important;
+  line-height: 1.25 !important;
+}
+
+header[data-bookzora-header] input[data-bookzora-globe-search] {
+  width: 100% !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding-inline-start: 30px !important;
+  padding-inline-end: 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important;
+  box-sizing: border-box !important;
 }
 
 @media (min-width: 640px) {
@@ -521,3 +533,279 @@ section[data-bookzora-date-slider] button[data-tier='high'] span[data-date-price
     animation: none;
   }
 }
+
+/* Shield shared bookzora.online footer from unlayered CSS injected by Travelpayouts White Label on /results */
+footer[data-bookzora-footer] {
+  width: 100% !important;
+  background-color: #0a192f !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-inner] {
+  width: 100% !important;
+  max-width: 960px !important;
+  margin: 0 auto !important;
+  padding: 28px 16px 32px !important;
+  box-sizing: border-box !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-row] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-brand] {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-name] {
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  color: #ffffff !important;
+  line-height: 1 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-domain] {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  color: #93c5fd !important;
+  line-height: 1 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-tagline] {
+  margin: 10px 0 0 0 !important;
+  padding: 0 !important;
+  max-width: 520px !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  color: #cbd5e1 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-links] {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-heading] {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #cbd5e1 !important;
+  line-height: 1.3 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-link-list] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin: 10px 0 0 0 !important;
+  padding: 0 !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-link] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-decoration: none !important;
+  width: fit-content !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-link]:hover {
+  color: #60a5fa !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-link] svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex-shrink: 0 !important;
+  opacity: 0.78 !important;
+}
+
+/* Shield "Flight delayed or cancelled?" claims card below Show more options on /results */
+aside[data-bookzora-claims-banner] {
+  display: block !important;
+  margin: 20px 12px 24px 12px !important;
+  padding: 16px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+  box-sizing: border-box !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-inner] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-content] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-icon] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  border-radius: 11px !important;
+  background-color: #eff6ff !important;
+  color: #0b5ed7 !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-icon] svg {
+  width: 19px !important;
+  height: 19px !important;
+  color: #0b5ed7 !important;
+  display: block !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-text] {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-title] {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: #0f172a !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-desc] {
+  margin: 3px 0 0 0 !important;
+  padding: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  color: #64748b !important;
+}
+
+aside[data-bookzora-claims-banner] [data-bookzora-claims-actions] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border-radius: 10px !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn='primary'] {
+  background-color: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #0b5ed7 !important;
+}
+
+aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn='primary']:hover {
+  background-color: #0b5ed7 !important;
+  border-color: #0b5ed7 !important;
+  color: #ffffff !important;
+}
+
+aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn='secondary'] {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn='secondary']:hover {
+  border-color: #0b5ed7 !important;
+  color: #0b5ed7 !important;
+}
+
+aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn] svg {
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (min-width: 640px) {
+  footer[data-bookzora-footer] [data-bookzora-footer-inner] {
+    padding: 40px 16px !important;
+  }
+
+  footer[data-bookzora-footer] [data-bookzora-footer-row] {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 24px !important;
+  }
+
+  aside[data-bookzora-claims-banner] {
+    margin: 24px 8px 28px 8px !important;
+    padding: 18px 20px !important;
+  }
+
+  aside[data-bookzora-claims-banner] [data-bookzora-claims-inner] {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+}
+
+

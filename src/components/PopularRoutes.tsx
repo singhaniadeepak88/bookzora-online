@@ -14,10 +14,12 @@ import {
   routesByRegion,
 } from '../data/routes';
 import { DestinationArtwork } from './DestinationArtwork';
+import { getTranslations, LanguageCode } from '../utils/i18n';
 
 interface PopularRoutesProps {
   regionKey: RegionKey;
   detectedCountryCode?: string | null;
+  language?: LanguageCode;
   onRegionChange: (key: RegionKey) => void;
   onSelectRoute: (route: RouteItem) => void;
 }
@@ -45,9 +47,11 @@ function buildInitialSlots(routes: RouteItem[]): SlotState[] {
 export function PopularRoutes({
   regionKey,
   detectedCountryCode = null,
+  language = 'en',
   onRegionChange,
   onSelectRoute,
 }: PopularRoutesProps) {
+  const t = getTranslations(language);
   const config = getPopularRoutesForCountry(detectedCountryCode, regionKey);
   const [menuOpen, setMenuOpen] = useState(false);
   const [page, setPage] = useState(0);
@@ -213,8 +217,8 @@ export function PopularRoutes({
   const safePage = page < totalPages ? page : 0;
 
   const heading = config.detectedCity
-    ? `Popular routes from ${config.detectedCity}`
-    : 'Popular Routes';
+    ? t.popularFrom.replace('{city}', config.detectedCity)
+    : t.popularRoutes;
 
   const isCustomCountryHub = config.configKey.startsWith('country:');
 
@@ -238,7 +242,7 @@ export function PopularRoutes({
             {heading}
           </h2>
           <p className="mt-1 text-[12px] sm:text-[13px] text-[#64748B]">
-            Based on your location • Tap a route to search
+            {t.basedOnLocation}
           </p>
         </div>
 
@@ -308,7 +312,11 @@ export function PopularRoutes({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bookzora-route-exit"
               >
-                <RouteCard route={slot.previous} onSelect={onSelectRoute} />
+                <RouteCard
+                  route={slot.previous}
+                  ctaLabel={t.searchFlightsLink}
+                  onSelect={onSelectRoute}
+                />
               </div>
             )}
             <div
@@ -317,7 +325,11 @@ export function PopularRoutes({
                 slot.version > 0 ? 'bookzora-route-enter' : ''
               }`}
             >
-              <RouteCard route={slot.current} onSelect={onSelectRoute} />
+              <RouteCard
+                route={slot.current}
+                ctaLabel={t.searchFlightsLink}
+                onSelect={onSelectRoute}
+              />
             </div>
           </div>
         ))}
@@ -375,10 +387,11 @@ export function PopularRoutes({
 
 interface RouteCardProps {
   route: RouteItem;
+  ctaLabel: string;
   onSelect: (route: RouteItem) => void;
 }
 
-function RouteCard({ route, onSelect }: RouteCardProps) {
+function RouteCard({ route, ctaLabel, onSelect }: RouteCardProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
@@ -418,8 +431,8 @@ function RouteCard({ route, onSelect }: RouteCardProps) {
           {route.title}
         </span>
         <span className="mt-1 inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-medium text-white/90 group-hover:text-white transition-colors">
-          <span>Search flights</span>
-          <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+          <span>{ctaLabel}</span>
+          <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180" />
         </span>
       </div>
     </button>

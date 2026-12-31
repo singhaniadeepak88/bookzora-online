@@ -39,6 +39,7 @@ import {
   TripType,
 } from '../utils/flightSearch';
 import { CalendarMode, PriceCalendar } from './PriceCalendar';
+import { getTranslations, LanguageCode } from '../utils/i18n';
 
 interface SearchCardProps {
   fromAirport: AirportOption | null;
@@ -46,19 +47,28 @@ interface SearchCardProps {
   onFromChange: (airport: AirportOption | null) => void;
   onToChange: (airport: AirportOption | null) => void;
   currency: CurrencyCode;
+  language?: LanguageCode;
   cardRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-function formatReadableDate(iso: string): string {
-  if (!iso) return 'Select date';
+function formatReadableDate(iso: string, fallback = 'Select date', locale = 'en-US'): string {
+  if (!iso) return fallback;
   const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return 'Select date';
+  if (!y || !m || !d) return fallback;
   const dateObj = new Date(y, m - 1, d);
-  return dateObj.toLocaleDateString('en-US', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
+  try {
+    return dateObj.toLocaleDateString(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+  } catch {
+    return dateObj.toLocaleDateString('en-US', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+  }
 }
 
 function resolveCalendarIataCode(
@@ -134,8 +144,21 @@ export function SearchCard({
   onFromChange,
   onToChange,
   currency,
+  language = 'en',
   cardRef,
 }: SearchCardProps) {
+  const t = getTranslations(language);
+  const cabinLabelMap: Record<CabinClass, string> = {
+    Economy: t.economy,
+    'Premium Economy': t.premiumEconomy,
+    Business: t.business,
+    First: t.first,
+  };
+  const tripTypeLabelMap: Record<TripType, string> = {
+    'ONE WAY': t.oneWay,
+    'ROUND TRIP': t.roundTrip,
+    'MULTI CITY': t.multiCity,
+  };
   const todayIso = getDateOffsetIso(0);
   const [savedSearch] = useState(() => loadLastFlightSearch());
 
@@ -205,8 +228,8 @@ export function SearchCard({
 
   const totalTravellers = adults + children + infants;
   const travellerLabel = `${totalTravellers} ${
-    totalTravellers === 1 ? 'Traveller' : 'Travellers'
-  }, ${cabinClass}`;
+    totalTravellers === 1 ? t.traveller : t.travellers
+  }, ${cabinLabelMap[cabinClass]}`;
 
   // Clamp infants whenever adults drops below infants
   useEffect(() => {
@@ -388,12 +411,12 @@ export function SearchCard({
     const resolvedTo = resolveAirportForSubmit(toAirport, toQuery);
 
     if (!resolvedFrom || !resolvedTo) {
-      setValidationError('Please select From and To city');
+      setValidationError(t.errorSelectCities);
       return;
     }
 
     if (resolvedFrom.code === resolvedTo.code) {
-      setValidationError('From and To city cannot be the same');
+      setValidationError(t.errorSameCity);
       return;
     }
 
@@ -442,24 +465,24 @@ export function SearchCard({
     <>
       <div className="space-y-3.5">
         <CounterRow
-          label="Adults"
-          sub="12+ years"
+          label={t.adults}
+          sub={t.adultsSub}
           value={adults}
           min={1}
           max={9}
           onChange={setAdults}
         />
         <CounterRow
-          label="Children"
-          sub="2–11 years"
+          label={t.children}
+          sub={t.childrenSub}
           value={children}
           min={0}
           max={8}
           onChange={setChildren}
         />
         <CounterRow
-          label="Infants"
-          sub="Under 2 years"
+          label={t.infants}
+          sub={t.infantsSub}
           value={infants}
           min={0}
           max={adults}
@@ -469,7 +492,7 @@ export function SearchCard({
 
       <div className="mt-4 pt-3.5 border-t border-[#E2E8F0]">
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-2">
-          Cabin Class
+          {t.cabinClass}
         </p>
         <div className="grid grid-cols-2 gap-2">
           {CABIN_CLASSES.map((c) => (
@@ -483,7 +506,7 @@ export function SearchCard({
                   : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]'
               }`}
             >
-              {c}
+              {cabinLabelMap[c]}
             </button>
           ))}
         </div>
@@ -494,7 +517,7 @@ export function SearchCard({
         onClick={() => setTravellerOpen(false)}
         className="mt-5 w-full h-11 rounded-xl bg-[#0B5ED7] text-[14px] font-bold text-white hover:bg-[#084298] transition-colors cursor-pointer"
       >
-        Done
+        {t.done}
       </button>
     </>
   );
@@ -524,7 +547,7 @@ export function SearchCard({
             }`}
           >
             <Plane className="h-4 w-4 shrink-0" />
-            <span>Flights</span>
+            <span>{t.tabFlights}</span>
             {activeTab === 'flights' && (
               <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-[#0B5ED7]" />
             )}
@@ -542,9 +565,9 @@ export function SearchCard({
             }`}
           >
             <BedDouble className="h-4 w-4 shrink-0" />
-            <span>Hotels</span>
+            <span>{t.tabHotels}</span>
             <span className="ml-0.5 rounded-full bg-[#EFF6FF] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#0B5ED7] leading-none">
-              Soon
+              {t.soon}
             </span>
             {activeTab === 'hotels' && (
               <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-[#0B5ED7]" />
@@ -563,7 +586,7 @@ export function SearchCard({
             }`}
           >
             <Compass className="h-4 w-4 shrink-0" />
-            <span>Holiday &amp; Activities</span>
+            <span>{t.tabActivities}</span>
             {activeTab === 'activities' && (
               <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-[#0B5ED7]" />
             )}
@@ -579,9 +602,9 @@ export function SearchCard({
             }`}
           >
             <Bus className="h-4 w-4 shrink-0" />
-            <span>Bus</span>
+            <span>{t.tabBus}</span>
             <span className="ml-0.5 rounded-full bg-[#EFF6FF] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#0B5ED7] leading-none">
-              Soon
+              {t.soon}
             </span>
             {activeTab === 'bus' && (
               <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-[#0B5ED7]" />
@@ -662,7 +685,7 @@ export function SearchCard({
         ) : activeTab !== 'flights' ? (
           <div className="rounded-[14px] bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-8 text-center">
             <p className="text-[15px] font-bold text-[#0F172A]">
-              {activeTab === 'hotels' ? 'Hotel comparison is coming soon' : 'Bus booking is coming soon'}
+              {activeTab === 'hotels' ? t.hotelsSoonTitle : t.busSoonTitle}
             </p>
             <p className="mt-1.5 text-[13px] text-[#64748B] max-w-sm mx-auto">
               We are starting with flights first. Switch back to Flights to compare routes in {currency}.
@@ -677,7 +700,7 @@ export function SearchCard({
               onClick={() => setActiveTab('flights')}
               className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-[#0B5ED7] px-5 text-[13px] font-bold text-white hover:bg-[#084298] transition-colors cursor-pointer"
             >
-              Back to Flights
+              {t.backToFlights}
             </button>
           </div>
         ) : (
@@ -700,7 +723,7 @@ export function SearchCard({
                         : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]'
                     }`}
                   >
-                    {type}
+                    {tripTypeLabelMap[type]}
                   </button>
                 );
               })}
@@ -717,7 +740,7 @@ export function SearchCard({
                     className="flex h-[56px] w-full flex-col justify-center rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 transition-colors focus-within:border-[#0B5ED7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0B5ED7]/15 cursor-text"
                   >
                     <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
-                      FROM
+                      {t.from}
                     </span>
                     <input
                       id="input-from"
@@ -733,7 +756,7 @@ export function SearchCard({
                         setActiveField('from');
                         setValidationError(null);
                       }}
-                      placeholder="City or airport code"
+                      placeholder={t.cityOrAirport}
                       autoComplete="off"
                       className="mt-1 w-full bg-transparent text-[14px] sm:text-[15px] font-semibold text-[#0F172A] placeholder:text-[#94A3B8] placeholder:font-normal focus:outline-none truncate pr-8 md:pr-2"
                     />
@@ -744,6 +767,7 @@ export function SearchCard({
                       results={fromResults}
                       loading={loadingField === 'from'}
                       query={fromQuery}
+                      searchingLabel={t.searchingAirports}
                       onSelect={handleSelectFrom}
                     />
                   )}
@@ -770,7 +794,7 @@ export function SearchCard({
                     className="flex h-[56px] w-full flex-col justify-center rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 transition-colors focus-within:border-[#0B5ED7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0B5ED7]/15 cursor-text"
                   >
                     <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
-                      TO
+                      {t.to}
                     </span>
                     <input
                       id="input-to"
@@ -786,7 +810,7 @@ export function SearchCard({
                         setActiveField('to');
                         setValidationError(null);
                       }}
-                      placeholder="City or airport code"
+                      placeholder={t.cityOrAirport}
                       autoComplete="off"
                       className="mt-1 w-full bg-transparent text-[14px] sm:text-[15px] font-semibold text-[#0F172A] placeholder:text-[#94A3B8] placeholder:font-normal focus:outline-none truncate pr-8 md:pr-0 md:pl-3"
                     />
@@ -797,6 +821,7 @@ export function SearchCard({
                       results={toResults}
                       loading={loadingField === 'to'}
                       query={toQuery}
+                      searchingLabel={t.searchingAirports}
                       onSelect={handleSelectTo}
                     />
                   )}
@@ -820,7 +845,7 @@ export function SearchCard({
                     }}
                     aria-expanded={openCalendar === 'departure'}
                     aria-haspopup="dialog"
-                    aria-label={`Departure date ${formatReadableDate(departureDate)}`}
+                    aria-label={`${t.departure} ${formatReadableDate(departureDate, t.selectDate, language)}`}
                     className={`flex h-[56px] w-full items-center justify-between rounded-[12px] border px-3.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]/15 ${
                       openCalendar === 'departure'
                         ? 'border-[#0B5ED7] bg-white ring-2 ring-[#0B5ED7]/15'
@@ -829,10 +854,10 @@ export function SearchCard({
                   >
                     <div className="flex flex-col justify-center min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
-                        DEPARTURE
+                        {t.departure}
                       </span>
                       <span className="mt-1 text-[13px] sm:text-[14px] font-semibold text-[#0F172A] truncate tabular-nums">
-                        {formatReadableDate(departureDate)}
+                        {formatReadableDate(departureDate, t.selectDate, language)}
                       </span>
                     </div>
                     <Calendar className="h-4 w-4 text-[#0B5ED7] shrink-0 ml-1 pointer-events-none" />
@@ -851,7 +876,7 @@ export function SearchCard({
                       }}
                       aria-expanded={openCalendar === 'return'}
                       aria-haspopup="dialog"
-                      aria-label={`Return date ${formatReadableDate(returnDate)}`}
+                      aria-label={`${t.returnDate} ${formatReadableDate(returnDate, t.selectDate, language)}`}
                       className={`flex h-[56px] w-full items-center justify-between rounded-[12px] border px-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]/15 ${
                         openCalendar === 'return'
                           ? 'border-[#0B5ED7] bg-white ring-2 ring-[#0B5ED7]/15'
@@ -860,10 +885,10 @@ export function SearchCard({
                     >
                       <div className="flex flex-col justify-center min-w-0">
                         <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
-                          RETURN
+                          {t.returnDate}
                         </span>
                         <span className="mt-1 text-[13px] sm:text-[14px] font-semibold text-[#0F172A] truncate tabular-nums">
-                          {formatReadableDate(returnDate)}
+                          {formatReadableDate(returnDate, t.selectDate, language)}
                         </span>
                       </div>
                       <Calendar className="h-4 w-4 text-[#0B5ED7] shrink-0 ml-1 pointer-events-none" />
@@ -903,7 +928,7 @@ export function SearchCard({
                 >
                   <div className="flex flex-col justify-center min-w-0 pr-2">
                     <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
-                      TRAVELLERS & CLASS
+                      {t.travellersAndClass}
                     </span>
                     <span className="mt-1 text-[14px] font-semibold text-[#0F172A] truncate">
                       {travellerLabel}
@@ -946,7 +971,7 @@ export function SearchCard({
               }}
             >
               <Search className="h-[18px] w-[18px]" />
-              <span>SEARCH FLIGHTS</span>
+              <span>{t.searchFlights}</span>
             </button>
           </form>
         )}
@@ -958,7 +983,7 @@ export function SearchCard({
           className="sm:hidden fixed inset-0 z-50 flex items-end justify-center"
           role="dialog"
           aria-modal="true"
-          aria-label="Select travellers and cabin class"
+          aria-label={t.travellersAndClass}
         >
           <div
             className="absolute inset-0 bg-[#061E44]/50 backdrop-blur-[2px]"
@@ -967,7 +992,7 @@ export function SearchCard({
           <div className="relative w-full rounded-t-[24px] bg-white px-5 pt-3 pb-6 shadow-[0_-12px_40px_rgba(15,23,42,0.2)]">
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#CBD5E1]" />
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[16px] font-bold text-[#0F172A]">Travellers & Class</h3>
+              <h3 className="text-[16px] font-bold text-[#0F172A]">{t.travellersAndClass}</h3>
               <button
                 type="button"
                 onClick={() => setTravellerOpen(false)}
@@ -989,10 +1014,17 @@ interface AirportDropdownProps {
   results: AirportOption[];
   loading: boolean;
   query: string;
+  searchingLabel: string;
   onSelect: (option: AirportOption) => void;
 }
 
-function AirportDropdown({ results, loading, query, onSelect }: AirportDropdownProps) {
+function AirportDropdown({
+  results,
+  loading,
+  query,
+  searchingLabel,
+  onSelect,
+}: AirportDropdownProps) {
   return (
     <div
       role="listbox"
@@ -1001,7 +1033,7 @@ function AirportDropdown({ results, loading, query, onSelect }: AirportDropdownP
       {loading && (
         <div className="flex items-center gap-2 px-3 py-2 text-[12px] text-[#64748B]">
           <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0B5ED7]" />
-          <span>Searching airports...</span>
+          <span>{searchingLabel}</span>
         </div>
       )}
 

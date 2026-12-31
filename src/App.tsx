@@ -24,6 +24,13 @@ import { WhyBookzora } from './components/WhyBookzora';
 import { Footer } from './components/Footer';
 import { ResultsPage } from './components/ResultsPage';
 import { ClaimsPage } from './components/ClaimsPage';
+import { SouthAsiaRoutes } from './components/SouthAsiaRoutes';
+import { RouteGuidePage } from './components/RouteGuidePage';
+import {
+  CorridorSlug,
+  getSouthAsiaGuide,
+  getSouthAsiaSlugFromPathname,
+} from './data/southAsiaRoutes';
 import {
   applyDocumentLanguage,
   COUNTRY_STORAGE_KEY,
@@ -114,6 +121,8 @@ export default function App() {
 
   const onResultsPage = isResultsPathname(pathname);
   const onClaimsPage = isClaimsPathname(pathname);
+  const guideSlug = getSouthAsiaSlugFromPathname(pathname);
+  const activeGuide = getSouthAsiaGuide(guideSlug);
 
   // Sync route on browser back/forward navigation
   useEffect(() => {
@@ -137,7 +146,7 @@ export default function App() {
 
   // Silent country detection (/api/geo -> ipwho.is -> ipapi.co) on homepage load
   useEffect(() => {
-    if (onResultsPage || onClaimsPage) return;
+    if (onResultsPage || onClaimsPage || activeGuide) return;
     const controller = new AbortController();
 
     detectUserLocation(controller.signal).then((detected) => {
@@ -160,7 +169,7 @@ export default function App() {
     });
 
     return () => controller.abort();
-  }, [onResultsPage, onClaimsPage]);
+  }, [onResultsPage, onClaimsPage, activeGuide]);
 
   function scrollToSearch() {
     searchCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -250,6 +259,34 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function handleOpenGuide(slug: CorridorSlug) {
+    window.history.pushState({}, '', `/flights/${slug}`);
+    setPathname(`/flights/${slug}`);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function handleSelectRouteFromGuide(route: RouteItem) {
+    setFromAirport({
+      code: route.fromCode,
+      city: route.fromCity,
+      country: route.fromCountry,
+      airport: route.fromAirport,
+      type: 'airport',
+    });
+    setToAirport({
+      code: route.toCode,
+      city: route.toCity,
+      country: route.toCountry,
+      airport: route.toAirport,
+      type: 'airport',
+    });
+    window.history.pushState({}, '', '/');
+    setPathname('/');
+    window.setTimeout(() => {
+      searchCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
   if (onResultsPage) {
     return (
       <ResultsPage
@@ -278,6 +315,23 @@ export default function App() {
     );
   }
 
+  if (activeGuide) {
+    return (
+      <RouteGuidePage
+        guide={activeGuide}
+        currency={currency}
+        countryCode={countryCode}
+        language={language}
+        onCurrencyChange={handleCurrencyChange}
+        onCountryChange={handleCountryChange}
+        onLanguageChange={handleLanguageChange}
+        onBackHome={handleBackFromClaims}
+        onSelectRoute={handleSelectRouteFromGuide}
+        onOpenGuide={handleOpenGuide}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F7FA] text-[#0F172A] overflow-x-hidden">
       <Header
@@ -291,27 +345,33 @@ export default function App() {
       />
 
       <main className="flex-1 w-full">
-        <HeroBanner />
+        <HeroBanner language={language} />
         <SearchCard
           fromAirport={fromAirport}
           toAirport={toAirport}
           onFromChange={setFromAirport}
           onToChange={setToAirport}
           currency={currency}
+          language={language}
           cardRef={searchCardRef}
         />
         <TravelEssentials onOpenClaims={handleOpenClaims} />
-        <TrustBadges />
+        <TrustBadges language={language} />
         <PopularRoutes
           regionKey={regionKey}
           detectedCountryCode={routeCountryCode}
+          language={language}
           onRegionChange={handleRegionChange}
           onSelectRoute={handleSelectRoute}
         />
-        <WhyBookzora />
+        <SouthAsiaRoutes
+          onSelectRoute={handleSelectRoute}
+          onOpenGuide={handleOpenGuide}
+        />
+        <WhyBookzora language={language} />
       </main>
 
-      <Footer />
+      <Footer language={language} />
     </div>
   );
 }

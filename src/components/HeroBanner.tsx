@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HERO_IMAGE } from '../data/routes';
+import { getTranslations, LanguageCode } from '../utils/i18n';
 
 interface HeroSlide {
   headline: string;
@@ -43,7 +44,12 @@ const HERO_SLIDES: HeroSlide[] = [
 const ROTATE_INTERVAL_MS = 6000;
 const FADE_DURATION_MS = 320;
 
-export function HeroBanner() {
+interface HeroBannerProps {
+  language?: LanguageCode;
+}
+
+export function HeroBanner({ language = 'en' }: HeroBannerProps) {
+  const t = getTranslations(language);
   const [activeIndex, setActiveIndex] = useState(0);
   const [textVisible, setTextVisible] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
@@ -98,6 +104,10 @@ export function HeroBanner() {
   }, [clearFadeTimeout]);
 
   const currentSlide = HERO_SLIDES[activeIndex];
+  const displayHeadline =
+    language !== 'en' && activeIndex === 0 ? t.heroHeadline : currentSlide.headline;
+  const displaySubtitle =
+    language !== 'en' && activeIndex === 0 ? t.heroSubtitle : currentSlide.subtitle;
 
   return (
     <section
@@ -142,10 +152,10 @@ export function HeroBanner() {
           }`}
         >
           <h1 className="text-[28px] sm:text-[40px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white [text-wrap:balance]">
-            {currentSlide.headline}
+            {displayHeadline}
           </h1>
           <p className="mt-2 max-w-[480px] text-[14px] sm:text-[16px] font-normal leading-[1.45] text-white/95">
-            {currentSlide.subtitle}
+            {displaySubtitle}
           </p>
         </div>
 

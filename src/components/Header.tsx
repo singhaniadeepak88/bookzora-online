@@ -1,10 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Check, Globe } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  Globe,
+  Languages,
+  MapPin,
+  Search,
+} from 'lucide-react';
 import { CURRENCIES, CurrencyCode } from '../data/routes';
 import {
   COUNTRIES,
   CountryOption,
-  HEADER_LABELS,
+  getTranslations,
   LanguageCode,
   LANGUAGES,
 } from '../utils/i18n';
@@ -19,6 +28,8 @@ interface HeaderProps {
   onLanguageChange?: (lang: LanguageCode) => void;
 }
 
+type GlobeView = 'home' | 'country' | 'language';
+
 export function Header({
   currency,
   onCurrencyChange,
@@ -30,9 +41,53 @@ export function Header({
 }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [globeOpen, setGlobeOpen] = useState(false);
+  const [globeView, setGlobeView] = useState<GlobeView>('home');
+  const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<HTMLDivElement>(null);
-  const labels = HEADER_LABELS[language] ?? HEADER_LABELS.en;
+  const t = getTranslations(language);
+
+  const selectedCountry = useMemo(
+    () =>
+      COUNTRIES.find((c) => c.code === countryCode.toUpperCase()) ??
+      COUNTRIES.find((c) => c.code === 'US') ??
+      COUNTRIES[0],
+    [countryCode]
+  );
+
+  const selectedLanguage = useMemo(
+    () => LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0],
+    [language]
+  );
+
+  const filteredCountries = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return COUNTRIES;
+    return COUNTRIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q) ||
+        c.currency.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  const filteredLanguages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return LANGUAGES;
+    return LANGUAGES.filter(
+      (l) =>
+        l.label.toLowerCase().includes(q) ||
+        l.nativeLabel.toLowerCase().includes(q) ||
+        l.code.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (!globeOpen) {
+      setGlobeView('home');
+      setSearchQuery('');
+    }
+  }, [globeOpen]);
 
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
@@ -118,7 +173,7 @@ export function Header({
             onClick={onFlightsClick}
             className="hidden sm:inline-flex text-[14px] font-semibold text-[#0B5ED7] hover:text-[#084298] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7] rounded-md"
           >
-            {labels.flights}
+            {t.flights}
           </button>
 
           <div data-bookzora-controls-group="true" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -132,7 +187,7 @@ export function Header({
                 }}
                 aria-haspopup="dialog"
                 aria-expanded={globeOpen}
-                aria-label={labels.globeAria}
+                aria-label={t.globeAria}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#F8FAFC] text-[#334155] hover:border-[#0B5ED7] hover:text-[#0B5ED7] hover:bg-white transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]"
               >
                 <Globe className="h-4 w-4" strokeWidth={2} />
@@ -141,80 +196,211 @@ export function Header({
               {globeOpen && (
                 <div
                   role="dialog"
-                  aria-label={labels.globeAria}
+                  aria-label={t.globeAria}
                   data-bookzora-globe-menu="true"
-                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-white p-3 shadow-[0_12px_35px_rgba(15,23,42,0.16)] border border-[#E2E8F0] z-50"
+                  className="absolute end-0 mt-2 w-[272px] rounded-2xl bg-white p-2.5 shadow-[0_12px_35px_rgba(15,23,42,0.16)] border border-[#E2E8F0] z-50"
                 >
-                  <div>
-                    <p
-                      data-bookzora-globe-heading="true"
-                      className="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#64748B]"
-                    >
-                      {labels.language}
-                    </p>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {LANGUAGES.map((opt) => {
-                        const selected = opt.code === language;
-                        return (
-                          <button
-                            key={opt.code}
-                            type="button"
-                            data-bookzora-lang-option="true"
-                            data-selected={selected ? 'true' : 'false'}
-                            onClick={() => {
-                              onLanguageChange?.(opt.code);
-                            }}
-                            className={`rounded-xl px-2 py-2 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                              selected
-                                ? 'bg-[#0B5ED7] text-white shadow-[0_2px_8px_rgba(11,94,215,0.22)]'
-                                : 'bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0]'
-                            }`}
-                          >
-                            {opt.nativeLabel}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-2.5 border-t border-[#E2E8F0]">
-                    <p
-                      data-bookzora-globe-heading="true"
-                      className="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]"
-                    >
-                      {labels.country}
-                    </p>
-                    <div className="max-h-52 overflow-y-auto space-y-0.5 pr-0.5">
-                      {COUNTRIES.map((country) => {
-                        const selected = country.code === countryCode.toUpperCase();
-                        return (
-                          <button
-                            key={country.code}
-                            type="button"
-                            data-bookzora-country-option="true"
-                            data-selected={selected ? 'true' : 'false'}
-                            onClick={() => {
-                              onCountryChange?.(country);
-                              setGlobeOpen(false);
-                            }}
-                            className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-[12.5px] transition-colors cursor-pointer ${
-                              selected
-                                ? 'bg-[#EFF6FF] text-[#0B5ED7] font-semibold'
-                                : 'text-[#1E293B] hover:bg-[#F8FAFC]'
-                            }`}
-                          >
-                            <span className="truncate pr-2">{country.name}</span>
-                            <span className="inline-flex items-center gap-1.5 shrink-0">
-                              <span className="text-[11px] font-bold text-[#64748B] tabular-nums">
-                                {country.currency}
-                              </span>
-                              {selected && <Check className="h-3.5 w-3.5 text-[#0B5ED7]" />}
+                  {globeView === 'home' && (
+                    <div data-bookzora-globe-home="true" className="space-y-1.5">
+                      <button
+                        type="button"
+                        data-bookzora-globe-row="true"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setGlobeView('country');
+                        }}
+                        className="flex w-full items-center justify-between gap-2.5 rounded-xl bg-[#F8FAFC] px-3 py-2.5 text-left hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-[#E2E8F0] text-[#0B5ED7]">
+                            <MapPin className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-none">
+                              {t.country}
                             </span>
-                          </button>
-                        );
-                      })}
+                            <span className="mt-1 block text-[13px] font-bold text-[#0F172A] truncate leading-tight">
+                              {selectedCountry.name} ({selectedCountry.currency})
+                            </span>
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] rtl:rotate-180" />
+                      </button>
+
+                      <button
+                        type="button"
+                        data-bookzora-globe-row="true"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setGlobeView('language');
+                        }}
+                        className="flex w-full items-center justify-between gap-2.5 rounded-xl bg-[#F8FAFC] px-3 py-2.5 text-left hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-[#E2E8F0] text-[#0B5ED7]">
+                            <Languages className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-none">
+                              {t.language}
+                            </span>
+                            <span className="mt-1 block text-[13px] font-bold text-[#0F172A] truncate leading-tight">
+                              {selectedLanguage.nativeLabel}
+                            </span>
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] rtl:rotate-180" />
+                      </button>
                     </div>
-                  </div>
+                  )}
+
+                  {globeView === 'country' && (
+                    <div>
+                      <div className="flex items-center gap-2 pb-2 mb-2 border-b border-[#E2E8F0]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery('');
+                            setGlobeView('home');
+                          }}
+                          aria-label={t.back}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0] cursor-pointer"
+                        >
+                          <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+                        </button>
+                        <p
+                          data-bookzora-globe-heading="true"
+                          className="text-[12px] font-bold text-[#0F172A] truncate"
+                        >
+                          {t.country}
+                        </p>
+                      </div>
+
+                      <div className="relative mb-2">
+                        <Search className="pointer-events-none h-3.5 w-3.5 text-[#94A3B8] absolute start-2.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder={t.searchCountry}
+                          data-bookzora-globe-search="true"
+                          className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] ps-8 pe-2.5 text-[12.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B5ED7] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="max-h-60 overflow-y-auto space-y-0.5 pe-0.5">
+                        {filteredCountries.length === 0 ? (
+                          <p className="px-2 py-4 text-center text-[12px] text-[#64748B]">
+                            {t.noResults}
+                          </p>
+                        ) : (
+                          filteredCountries.map((country) => {
+                            const selected = country.code === countryCode.toUpperCase();
+                            return (
+                              <button
+                                key={country.code}
+                                type="button"
+                                data-bookzora-country-option="true"
+                                data-selected={selected ? 'true' : 'false'}
+                                onClick={() => {
+                                  onCountryChange?.(country);
+                                  setGlobeOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-start text-[12.5px] transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'bg-[#EFF6FF] text-[#0B5ED7] font-semibold'
+                                    : 'text-[#1E293B] hover:bg-[#F8FAFC]'
+                                }`}
+                              >
+                                <span className="truncate pe-2">{country.name}</span>
+                                <span className="inline-flex items-center gap-1.5 shrink-0">
+                                  <span className="text-[10.5px] font-bold text-[#64748B] tabular-nums">
+                                    {country.currency}
+                                  </span>
+                                  {selected && <Check className="h-3.5 w-3.5 text-[#0B5ED7]" />}
+                                </span>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {globeView === 'language' && (
+                    <div>
+                      <div className="flex items-center gap-2 pb-2 mb-2 border-b border-[#E2E8F0]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery('');
+                            setGlobeView('home');
+                          }}
+                          aria-label={t.back}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0] cursor-pointer"
+                        >
+                          <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+                        </button>
+                        <p
+                          data-bookzora-globe-heading="true"
+                          className="text-[12px] font-bold text-[#0F172A] truncate"
+                        >
+                          {t.language}
+                        </p>
+                      </div>
+
+                      <div className="relative mb-2">
+                        <Search className="pointer-events-none h-3.5 w-3.5 text-[#94A3B8] absolute start-2.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder={t.searchLanguage}
+                          data-bookzora-globe-search="true"
+                          className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] ps-8 pe-2.5 text-[12.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B5ED7] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="max-h-60 overflow-y-auto space-y-0.5 pe-0.5">
+                        {filteredLanguages.length === 0 ? (
+                          <p className="px-2 py-4 text-center text-[12px] text-[#64748B]">
+                            {t.noResults}
+                          </p>
+                        ) : (
+                          filteredLanguages.map((opt) => {
+                            const selected = opt.code === language;
+                            return (
+                              <button
+                                key={opt.code}
+                                type="button"
+                                data-bookzora-lang-option="true"
+                                data-selected={selected ? 'true' : 'false'}
+                                onClick={() => {
+                                  onLanguageChange?.(opt.code);
+                                  setGlobeOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-start text-[12.5px] transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'bg-[#EFF6FF] text-[#0B5ED7] font-semibold'
+                                    : 'text-[#1E293B] hover:bg-[#F8FAFC]'
+                                }`}
+                              >
+                                <span className="truncate pe-2">
+                                  <span className="font-semibold">{opt.nativeLabel}</span>
+                                  {opt.nativeLabel !== opt.label && (
+                                    <span className="ms-1.5 text-[11px] text-[#64748B] font-normal">
+                                      {opt.label}
+                                    </span>
+                                  )}
+                                </span>
+                                {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#0B5ED7]" />}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -244,7 +430,7 @@ export function Header({
                 <div
                   role="listbox"
                   aria-label="Currency options"
-                  className="absolute right-0 mt-2 w-52 max-h-72 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_12px_35px_rgba(15,23,42,0.14)] border border-[#E2E8F0] z-50"
+                  className="absolute end-0 mt-2 w-52 max-h-72 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_12px_35px_rgba(15,23,42,0.14)] border border-[#E2E8F0] z-50"
                 >
                   {CURRENCIES.map((opt) => {
                     const selected = opt.code === currency;
