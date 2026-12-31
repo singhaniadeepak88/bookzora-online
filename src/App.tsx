@@ -120,8 +120,11 @@ export default function App() {
     setCurrency(next);
     try {
       sessionStorage.setItem(CURRENCY_STORAGE_KEY, next);
+      const url = new URL(window.location.href);
+      url.searchParams.set('currency', next);
+      window.history.replaceState({}, '', url.toString());
     } catch {
-      // ignore storage restrictions
+      // ignore storage/url restrictions
     }
   }
 
