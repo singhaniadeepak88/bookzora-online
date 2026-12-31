@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   BedDouble,
   Bus,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   Minus,
   Plane,
@@ -43,6 +45,21 @@ function getDateOffsetIso(daysAhead: number): string {
   return `${year}-${month}-${day}`;
 }
 
+function toMonthKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function parseIsoToMonthDate(iso: string): Date {
+  const [y, m] = iso.split('-').map(Number);
+  if (y && m) {
+    return new Date(y, m - 1, 1);
+  }
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 1);
+}
+
 function formatReadableDate(iso: string): string {
   if (!iso) return 'Select date';
   const [y, m, d] = iso.split('-').map(Number);
@@ -55,7 +72,16 @@ function formatReadableDate(iso: string): string {
   });
 }
 
+function formatCompactPrice(amount: number): string {
+  if (amount >= 100000) return `${(amount / 1000).toFixed(0)}k`;
+  if (amount >= 10000) return `${(amount / 1000).toFixed(1)}k`;
+  return String(Math.round(amount));
+}
+
 const CABIN_CLASSES: CabinClass[] = ['Economy', 'Premium Economy', 'Business', 'First'];
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+type PriceTier = 'cheap' | 'mid' | 'high' | 'none';
 
 export function SearchCard({
   fromAirport,
@@ -74,7 +100,6 @@ export function SearchCard({
   const [fromQuery, setFromQuery] = useState(() => formatAirportDisplay(fromAirport));
   const [toQuery, setToQuery] = useState(() => formatAirportDisplay(toAirport));
 
-  // Sync external updates (e.g., clicking a Popular Route card) without clearing raw typed text on swap
   useEffect(() => {
     if (fromAirport) {
       setFromQuery(formatAirportDisplay(fromAirport));
@@ -89,6 +114,14 @@ export function SearchCard({
 
   const [departureDate, setDepartureDate] = useState(() => getDateOffsetIso(1)); // tomorrow
   const [returnDate, setReturnDate] = useState(() => getDateOffsetIso(8));
+
+  // Smart Calendar state
+  const [calendarOpen, setCalendarOpen] = useState<'departure' | 'return' | null>(null);
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() =>
+    parseIsoToMonthDate(getDateOffsetIso(1))
+  );
+  const [priceMap, setPriceMap] = useState<Record<string, number>>({});
+  const [loadingPrices, setLoadingPrices] = useState(false);
 
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
@@ -113,32 +146,30 @@ export function SearchCard({
     totalTravellers === 1 ? 'Traveller' : 'Travellers'
   }, ${cabinClass}`;
 
-  // Clamp infants whenever adults drops below infants
   useEffect(() => {
     if (infants > adults) {
       setInfants(adults);
     }
   }, [adults, infants]);
 
-  // Keep return date >= departure date
   useEffect(() => {
     if (returnDate && departureDate && returnDate < departureDate) {
       setReturnDate(departureDate);
     }
   }, [departureDate, returnDate]);
 
-  // Lock body scroll on mobile when bottom sheet is open
+  // Lock body scroll on mobile when bottom sheet or calendar modal is open
   useEffect(() => {
-    if (!travellerOpen) return;
+    if (!travellerOpen && !calendarOpen) return;
     const isMobile = window.matchMedia('(max-width: 639px)').matches;
-    if (isMobile) {
+    if (isMobile || calendarOpen) {
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       return () => {
         document.body.style.overflow = prevOverflow;
       };
     }
-  }, [travellerOpen]);
+  }, [travellerOpen, calendarOpen]);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -161,6 +192,51 @@ export function SearchCard({
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [activeField]);
+
+  // Fetch monthly prices from /api/calendar when Smart Calendar is open
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const originCode = fromAirport?.code || (fromQuery.trim().length === 3 ? fromQuery.trim().toUpperCase() : '');
+    const destCode = toAirport?.code || (toQuery.trim().length === 3 ? toQuery.trim().toUpperCase() : '');
+
+    if (!/^[A-Z]{3}$/.test(originCode) || !/^[A-Z]{3}$/.test(destCode) || originCode === destCode) {
+      setPriceMap({});
+      setLoadingPrices(false);
+      return;
+    }
+
+    const monthKey = toMonthKey(calendarMonth);
+    const controller = new AbortController();
+    setLoadingPrices(true);
+
+    fetch(
+      `/api/calendar?origin=${encodeURIComponent(originCode)}&destination=${encodeURIComponent(
+        destCode
+      )}&currency=${encodeURIComponent(currency)}&month=${encodeURIComponent(monthKey)}`,
+      { signal: controller.signal }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        if (data && data.prices && typeof data.prices === 'object') {
+          setPriceMap(data.prices as Record<string, number>);
+        } else {
+          setPriceMap({});
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setPriceMap({});
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadingPrices(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [calendarOpen, calendarMonth, fromAirport, toAirport, fromQuery, toQuery, currency]);
 
   // Debounced Travelpayouts autocomplete for active FROM field
   useEffect(() => {
@@ -233,6 +309,44 @@ export function SearchCard({
       controller.abort();
     };
   }, [toQuery, activeField, toAirport]);
+
+  const { minThreshold, maxThreshold } = useMemo(() => {
+    const vals = Object.values(priceMap).filter((v) => Number.isFinite(v) && v > 0);
+    if (vals.length === 0) return { minThreshold: 0, maxThreshold: 0 };
+    vals.sort((a, b) => a - b);
+    const lowIdx = Math.floor(vals.length * 0.33);
+    const highIdx = Math.floor(vals.length * 0.67);
+    return {
+      minThreshold: vals[lowIdx] ?? vals[0],
+      maxThreshold: vals[highIdx] ?? vals[vals.length - 1],
+    };
+  }, [priceMap]);
+
+  function getPriceTier(iso: string): PriceTier {
+    const price = priceMap[iso];
+    if (!price || minThreshold <= 0) return 'none';
+    if (price <= minThreshold) return 'cheap';
+    if (price <= maxThreshold) return 'mid';
+    return 'high';
+  }
+
+  function openCalendar(mode: 'departure' | 'return') {
+    const baseIso = mode === 'departure' ? departureDate : returnDate || departureDate;
+    setCalendarMonth(parseIsoToMonthDate(baseIso));
+    setCalendarOpen(mode);
+  }
+
+  function handleCalendarSelect(iso: string) {
+    if (calendarOpen === 'departure') {
+      setDepartureDate(iso);
+      if (returnDate < iso) {
+        setReturnDate(iso);
+      }
+    } else if (calendarOpen === 'return') {
+      setReturnDate(iso < departureDate ? departureDate : iso);
+    }
+    setCalendarOpen(null);
+  }
 
   function handleSelectFrom(option: AirportOption) {
     onFromChange(option);
@@ -322,8 +436,6 @@ export function SearchCard({
       currency,
     });
 
-    // Full navigation to /results guarantees #tpwl-tickets is in the DOM before
-    // the Travelpayouts White Label script initializes with the exact query params.
     try {
       sessionStorage.setItem('bookzora_currency', currency);
     } catch {
@@ -392,6 +504,28 @@ export function SearchCard({
       </button>
     </>
   );
+
+  // Build calendar grid cells for current month
+  const calYear = calendarMonth.getFullYear();
+  const calMonthIdx = calendarMonth.getMonth();
+  const firstDayOfMonth = new Date(calYear, calMonthIdx, 1);
+  // Convert JS Sun(0)..Sat(6) to Mon(0)..Sun(6)
+  const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonthIdx + 1, 0).getDate();
+  const minSelectableIso = calendarOpen === 'return' ? departureDate || todayIso : todayIso;
+  const selectedIso = calendarOpen === 'return' ? returnDate : departureDate;
+  const nowMonthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const canGoPrevMonth = calendarMonth > nowMonthStart;
+  const hasRouteSelected = Boolean(fromAirport && toAirport && fromAirport.code !== toAirport.code);
+
+  const calendarCells: Array<{ day: number; iso: string } | null> = [];
+  for (let i = 0; i < startOffset; i++) {
+    calendarCells.push(null);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${calYear}-${String(calMonthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    calendarCells.push({ day: d, iso });
+  }
 
   return (
     <div
@@ -611,7 +745,11 @@ export function SearchCard({
                 }`}
               >
                 <div className="relative">
-                  <div className="relative flex h-[56px] w-full items-center justify-between rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 transition-colors hover:border-[#94A3B8] focus-within:border-[#0B5ED7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0B5ED7]/15">
+                  <button
+                    type="button"
+                    onClick={() => openCalendar('departure')}
+                    className="relative flex h-[56px] w-full items-center justify-between rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left transition-colors hover:border-[#94A3B8] focus-visible:outline-none focus-visible:border-[#0B5ED7] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0B5ED7]/15 cursor-pointer"
+                  >
                     <div className="flex flex-col justify-center min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
                         DEPARTURE
@@ -621,28 +759,16 @@ export function SearchCard({
                       </span>
                     </div>
                     <Calendar className="h-4 w-4 text-[#0B5ED7] shrink-0 ml-1 pointer-events-none" />
-                    <input
-                      id="input-departure"
-                      type="date"
-                      value={departureDate}
-                      min={todayIso}
-                      onChange={(e) => {
-                        const nextDep = e.target.value;
-                        if (!nextDep) return;
-                        setDepartureDate(nextDep);
-                        if (returnDate < nextDep) {
-                          setReturnDate(nextDep);
-                        }
-                      }}
-                      aria-label="Departure date"
-                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                    />
-                  </div>
+                  </button>
                 </div>
 
                 {tripType === 'ROUND TRIP' && (
                   <div className="relative">
-                    <div className="relative flex h-[56px] w-full items-center justify-between rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 transition-colors hover:border-[#94A3B8] focus-within:border-[#0B5ED7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0B5ED7]/15">
+                    <button
+                      type="button"
+                      onClick={() => openCalendar('return')}
+                      className="relative flex h-[56px] w-full items-center justify-between rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-left transition-colors hover:border-[#94A3B8] focus-visible:outline-none focus-visible:border-[#0B5ED7] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0B5ED7]/15 cursor-pointer"
+                    >
                       <div className="flex flex-col justify-center min-w-0">
                         <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B] leading-none">
                           RETURN
@@ -652,20 +778,7 @@ export function SearchCard({
                         </span>
                       </div>
                       <Calendar className="h-4 w-4 text-[#0B5ED7] shrink-0 ml-1 pointer-events-none" />
-                      <input
-                        id="input-return"
-                        type="date"
-                        value={returnDate}
-                        min={departureDate || todayIso}
-                        onChange={(e) => {
-                          const nextRet = e.target.value;
-                          if (!nextRet) return;
-                          setReturnDate(nextRet < departureDate ? departureDate : nextRet);
-                        }}
-                        aria-label="Return date"
-                        className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                      />
-                    </div>
+                    </button>
                   </div>
                 )}
               </div>
@@ -728,6 +841,162 @@ export function SearchCard({
           </form>
         )}
       </div>
+
+      {/* Smart Price Calendar Modal (Green / Orange / Red) */}
+      {calendarOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Select travel date"
+        >
+          <div
+            className="absolute inset-0 bg-[#061E44]/50 backdrop-blur-[2px]"
+            onClick={() => setCalendarOpen(null)}
+          />
+          <div className="relative w-full sm:max-w-[400px] rounded-t-[24px] sm:rounded-[20px] bg-white px-5 pt-4 pb-6 shadow-[0_20px_50px_rgba(15,23,42,0.28)]">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#CBD5E1] sm:hidden" />
+
+            {/* Header */}
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-[16px] font-bold text-[#0F172A]">
+                  {calendarOpen === 'departure' ? 'Select Departure Date' : 'Select Return Date'}
+                </h3>
+                <p className="text-[11px] text-[#64748B]">
+                  {hasRouteSelected
+                    ? `Estimated fares in ${currency} (${fromAirport?.code} → ${toAirport?.code})`
+                    : 'Select From & To cities to see cheapest dates'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCalendarOpen(null)}
+                aria-label="Close calendar"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Month Navigation */}
+            <div className="flex items-center justify-between mb-3 px-1">
+              <button
+                type="button"
+                disabled={!canGoPrevMonth}
+                onClick={() =>
+                  setCalendarMonth(new Date(calYear, calMonthIdx - 1, 1))
+                }
+                aria-label="Previous month"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="text-[14px] font-bold text-[#0F172A]">
+                {calendarMonth.toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setCalendarMonth(new Date(calYear, calMonthIdx + 1, 1))
+                }
+                aria-label="Next month"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Weekday Header */}
+            <div className="grid grid-cols-7 gap-1 mb-1">
+              {WEEKDAYS.map((wd) => (
+                <div
+                  key={wd}
+                  className="text-center text-[11px] font-semibold text-[#64748B] py-1"
+                >
+                  {wd}
+                </div>
+              ))}
+            </div>
+
+            {/* Dates Grid */}
+            <div className="grid grid-cols-7 gap-1.5">
+              {calendarCells.map((cell, idx) => {
+                if (!cell) {
+                  return <div key={`empty-${idx}`} className="h-11" />;
+                }
+                const isDisabled = cell.iso < minSelectableIso;
+                const isSelected = cell.iso === selectedIso;
+                const tier = !isDisabled ? getPriceTier(cell.iso) : 'none';
+                const price = priceMap[cell.iso];
+
+                let colorClass = 'bg-[#F8FAFC] text-[#0F172A] hover:bg-[#EFF6FF]';
+                if (isSelected) {
+                  colorClass = 'bg-[#0B5ED7] text-white ring-2 ring-[#0B5ED7]/30';
+                } else if (tier === 'cheap') {
+                  colorClass = 'bg-[#ECFDF5] text-[#047857] hover:bg-[#D1FAE5]';
+                } else if (tier === 'mid') {
+                  colorClass = 'bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7]';
+                } else if (tier === 'high') {
+                  colorClass = 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]';
+                }
+
+                return (
+                  <button
+                    key={cell.iso}
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={() => handleCalendarSelect(cell.iso)}
+                    className={`flex h-11 flex-col items-center justify-center rounded-[10px] transition-colors tabular-nums ${
+                      isDisabled
+                        ? 'opacity-30 pointer-events-none bg-transparent text-[#94A3B8]'
+                        : `cursor-pointer ${colorClass}`
+                    }`}
+                  >
+                    <span className="text-[13px] font-bold leading-none">{cell.day}</span>
+                    {!isDisabled && price ? (
+                      <span
+                        className={`mt-0.5 text-[9px] font-semibold leading-none ${
+                          isSelected ? 'text-white/90' : 'opacity-90'
+                        }`}
+                      >
+                        {formatCompactPrice(price)}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Price Legend */}
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] font-medium text-[#64748B]">
+              <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />
+                  Cheap
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
+                  Avg
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" />
+                  High
+                </span>
+              </div>
+              {loadingPrices && (
+                <span className="flex items-center gap-1 text-[#0B5ED7]">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Loading...
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Bottom Sheet for Travellers & Class */}
       {travellerOpen && (
