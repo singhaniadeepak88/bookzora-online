@@ -233,8 +233,8 @@ export function PopularRoutes({
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex-1 min-w-0">
           <h2
             id="popular-routes-heading"
             className="text-[19px] sm:text-[22px] font-bold tracking-[-0.015em] text-[#0F172A] leading-snug"
@@ -268,7 +268,7 @@ export function PopularRoutes({
             <div
               role="listbox"
               aria-label="Select departure region"
-              className="absolute right-0 mt-1.5 w-52 rounded-2xl bg-white p-1.5 shadow-[0_12px_30px_rgba(15,23,42,0.14)] border border-[#E2E8F0] z-30"
+              className="absolute end-0 mt-1.5 w-52 max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-1.5 shadow-[0_12px_30px_rgba(15,23,42,0.14)] border border-[#E2E8F0] z-30"
             >
               {REGION_OPTIONS.map((key) => {
                 const option = routesByRegion[key];

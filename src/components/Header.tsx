@@ -430,7 +430,7 @@ export function Header({
                 <div
                   role="listbox"
                   aria-label="Currency options"
-                  className="absolute end-0 mt-2 w-52 max-h-72 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_12px_35px_rgba(15,23,42,0.14)] border border-[#E2E8F0] z-50"
+                  className="absolute end-0 mt-2 w-56 max-h-72 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_12px_35px_rgba(15,23,42,0.14)] border border-[#E2E8F0] z-50"
                 >
                   {CURRENCIES.map((opt) => {
                     const selected = opt.code === currency;

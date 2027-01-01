@@ -31,6 +31,28 @@ export type CurrencyCode =
   | 'USD'
   | 'GBP'
   | 'EUR'
+  | 'CHF'
+  | 'NOK'
+  | 'SEK'
+  | 'DKK'
+  | 'ISK'
+  | 'PLN'
+  | 'CZK'
+  | 'HUF'
+  | 'RON'
+  | 'BGN'
+  | 'TRY'
+  | 'ALL'
+  | 'BAM'
+  | 'BYN'
+  | 'MDL'
+  | 'MKD'
+  | 'RSD'
+  | 'UAH'
+  | 'GEL'
+  | 'AMD'
+  | 'AZN'
+  | 'RUB'
   | 'AED'
   | 'SAR'
   | 'KWD'
@@ -51,6 +73,28 @@ export const CURRENCIES: CurrencyOption[] = [
   { code: 'USD', name: 'US Dollar', symbol: '$' },
   { code: 'GBP', name: 'British Pound', symbol: '£' },
   { code: 'EUR', name: 'Euro', symbol: '€' },
+  { code: 'CHF', name: 'Swiss Franc', symbol: 'Fr' },
+  { code: 'NOK', name: 'Norwegian Krone', symbol: 'kr' },
+  { code: 'SEK', name: 'Swedish Krona', symbol: 'kr' },
+  { code: 'DKK', name: 'Danish Krone', symbol: 'kr' },
+  { code: 'ISK', name: 'Icelandic Króna', symbol: 'kr' },
+  { code: 'PLN', name: 'Polish Zloty', symbol: 'zł' },
+  { code: 'CZK', name: 'Czech Koruna', symbol: 'Kč' },
+  { code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft' },
+  { code: 'RON', name: 'Romanian Leu', symbol: 'lei' },
+  { code: 'BGN', name: 'Bulgarian Lev', symbol: 'лв' },
+  { code: 'TRY', name: 'Turkish Lira', symbol: '₺' },
+  { code: 'ALL', name: 'Albanian Lek', symbol: 'L' },
+  { code: 'BAM', name: 'Bosnian Mark', symbol: 'KM' },
+  { code: 'BYN', name: 'Belarusian Ruble', symbol: 'Br' },
+  { code: 'MDL', name: 'Moldovan Leu', symbol: 'L' },
+  { code: 'MKD', name: 'Macedonian Denar', symbol: 'ден' },
+  { code: 'RSD', name: 'Serbian Dinar', symbol: 'дин' },
+  { code: 'UAH', name: 'Ukrainian Hryvnia', symbol: '₴' },
+  { code: 'GEL', name: 'Georgian Lari', symbol: '₾' },
+  { code: 'AMD', name: 'Armenian Dram', symbol: '֏' },
+  { code: 'AZN', name: 'Azerbaijani Manat', symbol: '₼' },
+  { code: 'RUB', name: 'Russian Ruble', symbol: '₽' },
   { code: 'AED', name: 'UAE Dirham', symbol: 'AED' },
   { code: 'SAR', name: 'Saudi Riyal', symbol: 'SAR' },
   { code: 'KWD', name: 'Kuwaiti Dinar', symbol: 'KD' },
