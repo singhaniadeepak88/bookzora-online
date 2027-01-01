@@ -25,6 +25,7 @@ import { Footer } from './components/Footer';
 import { ResultsPage } from './components/ResultsPage';
 import { ClaimsPage } from './components/ClaimsPage';
 import { FestivalBanner } from './components/FestivalBanner';
+import { ZoraAssistant } from './components/ZoraAssistant';
 import { SouthAsiaRoutes } from './components/SouthAsiaRoutes';
 import { RouteGuidePage } from './components/RouteGuidePage';
 import {
@@ -304,32 +305,50 @@ export default function App() {
 
   if (onClaimsPage) {
     return (
-      <ClaimsPage
-        currency={currency}
-        countryCode={countryCode}
-        language={language}
-        onCurrencyChange={handleCurrencyChange}
-        onCountryChange={handleCountryChange}
-        onLanguageChange={handleLanguageChange}
-        onBackHome={handleBackFromClaims}
-      />
+      <>
+        <ClaimsPage
+          currency={currency}
+          countryCode={countryCode}
+          language={language}
+          onCurrencyChange={handleCurrencyChange}
+          onCountryChange={handleCountryChange}
+          onLanguageChange={handleLanguageChange}
+          onBackHome={handleBackFromClaims}
+        />
+        <ZoraAssistant
+          language={language}
+          onSelectRoute={handleSelectRouteFromGuide}
+          onOpenGuide={handleOpenGuide}
+          onOpenClaims={handleOpenClaims}
+          onFocusSearch={handleBackFromClaims}
+        />
+      </>
     );
   }
 
   if (activeGuide) {
     return (
-      <RouteGuidePage
-        guide={activeGuide}
-        currency={currency}
-        countryCode={countryCode}
-        language={language}
-        onCurrencyChange={handleCurrencyChange}
-        onCountryChange={handleCountryChange}
-        onLanguageChange={handleLanguageChange}
-        onBackHome={handleBackFromClaims}
-        onSelectRoute={handleSelectRouteFromGuide}
-        onOpenGuide={handleOpenGuide}
-      />
+      <>
+        <RouteGuidePage
+          guide={activeGuide}
+          currency={currency}
+          countryCode={countryCode}
+          language={language}
+          onCurrencyChange={handleCurrencyChange}
+          onCountryChange={handleCountryChange}
+          onLanguageChange={handleLanguageChange}
+          onBackHome={handleBackFromClaims}
+          onSelectRoute={handleSelectRouteFromGuide}
+          onOpenGuide={handleOpenGuide}
+        />
+        <ZoraAssistant
+          language={language}
+          onSelectRoute={handleSelectRouteFromGuide}
+          onOpenGuide={handleOpenGuide}
+          onOpenClaims={handleOpenClaims}
+          onFocusSearch={handleBackFromClaims}
+        />
+      </>
     );
   }
 
@@ -375,6 +394,13 @@ export default function App() {
       </main>
 
       <Footer language={language} />
+      <ZoraAssistant
+        language={language}
+        onSelectRoute={handleSelectRoute}
+        onOpenGuide={handleOpenGuide}
+        onOpenClaims={handleOpenClaims}
+        onFocusSearch={scrollToSearch}
+      />
     </div>
   );
 }

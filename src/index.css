@@ -841,3 +841,90 @@ aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn] svg {
     display: none;
   }
 }
+
+/* Zora floating travel assistant animations */
+@keyframes bookzora-zora-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes bookzora-zora-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+@keyframes bookzora-zora-wave {
+  0%,
+  65%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(18deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes bookzora-zora-peek-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bookzora-zora-launcher {
+  animation: bookzora-zora-float 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bookzora-zora-launcher:hover,
+.bookzora-zora-launcher:focus-visible {
+  animation-play-state: paused;
+}
+
+.bookzora-zora-ring {
+  animation: bookzora-zora-ring 2.6s ease-out infinite;
+}
+
+.bookzora-zora-wave {
+  transform-origin: 70% 80%;
+  animation: bookzora-zora-wave 2.8s ease-in-out infinite;
+}
+
+.bookzora-zora-peek {
+  animation: bookzora-zora-peek-in 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookzora-zora-launcher,
+  .bookzora-zora-ring,
+  .bookzora-zora-wave,
+  .bookzora-zora-peek {
+    animation: none;
+  }
+}
+
