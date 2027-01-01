@@ -24,6 +24,7 @@ import { WhyBookzora } from './components/WhyBookzora';
 import { Footer } from './components/Footer';
 import { ResultsPage } from './components/ResultsPage';
 import { ClaimsPage } from './components/ClaimsPage';
+import { FestivalBanner } from './components/FestivalBanner';
 import { SouthAsiaRoutes } from './components/SouthAsiaRoutes';
 import { RouteGuidePage } from './components/RouteGuidePage';
 import {
@@ -343,6 +344,8 @@ export default function App() {
         onLanguageChange={handleLanguageChange}
         onFlightsClick={scrollToSearch}
       />
+
+      <FestivalBanner countryCode={countryCode} />
 
       <main className="flex-1 w-full">
         <HeroBanner language={language} />

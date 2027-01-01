@@ -808,4 +808,36 @@ aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn] svg {
   }
 }
 
+/* Lightweight one-shot celebration sparkles for international & country festivals */
+@keyframes bookzora-festival-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) rotate(0deg) scale(0.85);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  72% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bz-drift, 16px), 62vh, 0) rotate(260deg) scale(0.75);
+  }
+}
 
+.bookzora-festival-particle {
+  position: absolute;
+  top: -12px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: bookzora-festival-fall;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookzora-festival-layer {
+    display: none;
+  }
+}
