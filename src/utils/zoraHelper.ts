@@ -68,7 +68,7 @@ const EN_PACK: ReplyPack = {
   thanks:
     'You are welcome! Wishing you a safe and affordable journey. Tap below anytime to search flights.',
   fallback:
-    'I can help with routes (like "London to Delhi"), South Asia & Gulf guides, baggage fees, currency/language, or flight delay claims. Pick an option below or type your route.',
+    "I'm sorry, I can only help with travel and bookzora.online topics — I'm not able to chat about outside subjects. Feel free to ask about flights, routes, baggage, currency, or delayed flight claims!",
   btnSearch: 'Search flights',
   btnClaims: 'Flight delay claims',
   btnIndia: 'Flights to India',
@@ -103,7 +103,7 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     thanks:
       'Aapka shukriya! Aapki yatra surakshit aur khushhaal rahe. Kabhi bhi flights search karne ke liye niche dabayein.',
     fallback:
-      'Main routes ("London to Delhi"), Gulf aur South Asia guides, baggage, currency/language aur flight delay claims mein madad kar sakta hoon. Koi route likhein ya button dabayein.',
+      'Maaf kijiyega! Meri seema sirf travel aur bookzora.online tak hi hai — main bahar ke topics par baat nahi kar sakta. Aap flights, routes, baggage, currency ya delayed flight claim ke baare mein poochh sakte hain!',
     btnSearch: 'Flights search karein',
     btnClaims: 'Flight delay claim',
     btnIndia: 'India flights guide',
@@ -133,7 +133,7 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     guide: (place) => `${place} के लिए सस्ती फ़्लाइट्स की तुलना करने हेतु नीचे गाइड खोलें।`,
     thanks: 'धन्यवाद! आपकी यात्रा सुरक्षित और सुखद हो। फ़्लाइट खोजने के लिए नीचे दबाएँ।',
     fallback:
-      'मैं फ़्लाइट रूट्स, भारत/गल्फ/वेस्ट गाइड, बैगेज, करेंसी/भाषा और फ़्लाइट डिले क्लेम में मदद कर सकता हूँ।',
+      'माफ़ कीजिएगा! मेरी सीमा केवल यात्रा और bookzora.online तक ही है — मैं बाहर के विषयों पर बात नहीं कर सकता। आप फ़्लाइट्स, रूट्स, बैगेज, करेंसी या क्लेम के बारे में पूछ सकते हैं!',
     btnSearch: 'फ़्लाइट खोजें',
     btnClaims: 'फ़्लाइट डिले क्लेम',
     btnIndia: 'भारत फ़्लाइट गाइड',
@@ -160,7 +160,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     indiaToWest: 'UK, USA, Canada र युरोपका उडानहरूका लागि तल गाइड खोल्नुहोस्।',
     guide: (place) => `${place} का सस्ता उडानहरू तुलना गर्न तलको गाइड खोल्नुहोस्।`,
     thanks: 'धन्यवाद! तपाईंको यात्रा सुरक्षित र शुभ रहोस्।',
-    fallback: 'म उडान रुट, नेपाल गाइड, ब्यागेज, मुद्रा/भाषा र क्लेममा मद्दत गर्न सक्छु।',
+    fallback:
+      'माफ गर्नुहोला! म केवल यात्रा र bookzora.online सम्बन्धी विषयमा मात्र मद्दत गर्न सक्छु — बाहिरी विषयमा कुरा गर्न सक्दिन।',
     btnSearch: 'उडान खोज्नुहोस्',
     btnClaims: 'उडान क्लेम',
     btnIndia: 'नेपाल गाइड',
@@ -188,7 +189,7 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     guide: (place) => `قارن أرخص رحلات ${place} عبر الدليل أدناه.`,
     thanks: 'على الرحب والسعة! نتمنى لك رحلة آمنة وسعيدة.',
     fallback:
-      'يمكنني مساعدتك في البحث عن الرحلات، الأدلة، الأمتعة، العملة/اللغة، أو تعويض تأخر الرحلات.',
+      'عذراً! اختصاصي يقتصر على السفر وخدمات bookzora.online فقط، ولا أستطيع التحدث في مواضيع خارج ذلك. يمكنك سؤالي عن الرحلات أو الأمتعة أو العملة أو تعويض التأخر.',
     btnSearch: 'ابحث عن رحلات',
     btnClaims: 'تعويض تأخر الرحلة',
     btnIndia: 'رحلات إلى الهند',
@@ -215,7 +216,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     indiaToWest: 'برطانیہ، امریکہ، کینیڈا اور یورپ کے لیے نیچے گائیڈ کھولیں۔',
     guide: (place) => `${place} کی سستی پروازوں کے لیے نیچے گائیڈ کھولیں۔`,
     thanks: 'شکریہ! آپ کا سفر محفوظ اور خوشگوار رہے۔',
-    fallback: 'میں فلائٹ روٹس، گائیڈز، بیگیج، کرنسی/زبان اور کلیمز میں مدد کر سکتا ہوں۔',
+    fallback:
+      'معذرت خواہ ہیں! میں صرف سفر اور bookzora.online سے متعلق باتوں میں مدد کر سکتا ہوں — باہر کے موضوعات پر بات نہیں کر سکتا۔',
     btnSearch: 'پروازیں تلاش کریں',
     btnClaims: 'فلائٹ کلیم',
     btnIndia: 'انڈیا گائیڈ',
@@ -241,7 +243,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     indiaToWest: 'যুক্তরাজ্য, যুক্তরাষ্ট্র, কানাডা ও ইউরোপের ফ্লাইটের জন্য নিচের গাইড খুলুন।',
     guide: (place) => `${place}-এর সস্তা ফ্লাইট তুলনা করতে নিচের গাইড খুলুন।`,
     thanks: 'ধন্যবাদ! আপনার যাত্রা নিরাপদ ও আনন্দময় হোক।',
-    fallback: 'আমি ফ্লাইট রুট, গাইড, ব্যাগেজ, মুদ্রা/ভাষা ও ক্লেইমে সাহায্য করতে পারি।',
+    fallback:
+      'দুঃখিত! আমি শুধুমাত্র ভ্রমণ এবং bookzora.online সম্পর্কিত বিষয়েই সাহায্য করতে পারি — বাইরের বিষয়ে কথা বলতে পারি না।',
     btnSearch: 'ফ্লাইট খুঁজুন',
     btnClaims: 'ফ্লাইট ক্লেইম',
     btnIndia: 'ভারত গাইড',
@@ -264,7 +267,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     indiaToWest: '飞往英国、美国、加拿大和欧洲请打开下方指南。',
     guide: (place) => `点击下方指南比较前往 ${place} 的低价航班。`,
     thanks: '不客气！祝你旅途愉快平安。',
-    fallback: '我可以帮你查找航线、地区指南、行李规定、货币/语言切换及航班延误理赔。',
+    fallback:
+      '抱歉！我只能协助解答与旅行及 bookzora.online 相关的问题，无法讨论其他话题。欢迎咨询航班、航线、行李或延误理赔！',
     btnSearch: '搜索航班',
     btnClaims: '延误理赔',
     btnIndia: '印度航线',
@@ -287,7 +291,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     indiaToWest: 'イギリス・アメリカ・カナダ・ヨーロッパ方面のガイドは下から開けます。',
     guide: (place) => `${place} 行きの安い航空券を比較するには下のガイドを開いてください。`,
     thanks: 'どういたしまして！安全なご旅行を。',
-    fallback: 'ルート、ガイド、手荷物、通貨・言語、遅延補償のご案内ができます。',
+    fallback:
+      '申し訳ありませんが、旅行および bookzora.online に関するご案内のみ対応しており、それ以外の話題はお答えできません。',
     btnSearch: '航空券を検索',
     btnClaims: '遅延補償',
     btnIndia: 'インド行き',
@@ -309,7 +314,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     indiaToWest: '영국, 미국, 캐나다, 유럽 항공편은 아래 가이드에서 확인하세요.',
     guide: (place) => `${place} 항공편 비교는 아래 가이드를 열어보세요.`,
     thanks: '천만에요! 안전한 여행 되세요.',
-    fallback: '노선, 지역 가이드, 수하물, 통화/언어, 지연 보상을 도와드릴 수 있습니다.',
+    fallback:
+      '죄송합니다. 저는 여행 및 bookzora.online 관련 문의만 도와드릴 수 있으며, 그 외 주제는 답변하기 어렵습니다.',
     btnSearch: '항공권 검색',
     btnClaims: '지연 보상',
     btnIndia: '인도 가이드',
@@ -329,6 +335,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Cambia entre 34+ monedas arriba a la derecha y usa el globo para elegir país e idioma.',
     booking: 'La reserva final y el pago se realizan directamente en la aerolínea o socio de viaje.',
     thanks: '¡De nada! ¡Buen viaje!',
+    fallback:
+      'Lo siento, solo puedo ayudar con temas de viaje y bookzora.online — no puedo conversar sobre otros asuntos.',
     btnSearch: 'Buscar vuelos',
     btnClaims: 'Reclamaciones',
     btnRoute: (from, to) => `Buscar ${from} → ${to}`,
@@ -345,6 +353,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Changez la devise (34+) en haut à droite et utilisez le globe pour le pays et la langue.',
     booking: 'La réservation et le paiement se font directement sur le site de la compagnie ou du partenaire.',
     thanks: 'Avec plaisir ! Bon voyage !',
+    fallback:
+      'Désolé, je peux uniquement répondre aux questions liées au voyage et à bookzora.online — je ne peux pas discuter d’autres sujets.',
     btnSearch: 'Rechercher des vols',
     btnClaims: 'Réclamations',
     btnRoute: (from, to) => `Chercher ${from} → ${to}`,
@@ -361,6 +371,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Oben rechts finden Sie 34+ Währungen und über das Globus-Symbol Land & Sprache.',
     booking: 'Buchung und Zahlung erfolgen direkt bei der Fluggesellschaft oder dem Reisepartner.',
     thanks: 'Gern geschehen! Gute Reise!',
+    fallback:
+      'Tut mir leid, ich kann nur bei Themen rund um Reisen und bookzora.online helfen — über andere Themen kann ich nicht sprechen.',
     btnSearch: 'Flüge suchen',
     btnClaims: 'Entschädigung',
     btnRoute: (from, to) => `${from} → ${to} suchen`,
@@ -377,6 +389,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Altere entre 34+ moedas no topo direito e use o globo para país e idioma.',
     booking: 'Reserva final e pagamento acontecem diretamente na companhia aérea ou parceiro.',
     thanks: 'De nada! Boa viagem!',
+    fallback:
+      'Desculpe, só consigo ajudar com assuntos de viagem e bookzora.online — não posso conversar sobre outros temas.',
     btnSearch: 'Buscar voos',
     btnClaims: 'Reclamações',
     btnRoute: (from, to) => `Buscar ${from} → ${to}`,
@@ -393,6 +407,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Справа вверху доступны 34+ валюты, а через значок глобуса — страна и 18 языков.',
     booking: 'Финальное бронирование и оплата проходят напрямую у авиакомпании или партнёра.',
     thanks: 'Пожалуйста! Приятного и безопасного полёта!',
+    fallback:
+      'Извините, я могу помочь только с вопросами о путешествиях и bookzora.online — на другие темы я не общаюсь.',
     btnSearch: 'Найти билеты',
     btnClaims: 'Компенсация',
     btnRoute: (from, to) => `Искать ${from} → ${to}`,
@@ -409,6 +425,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'In alto a destra puoi scegliere 34+ valute e dal globo paese e lingua.',
     booking: 'Prenotazione e pagamento avvengono direttamente sul sito della compagnia o del partner.',
     thanks: 'Prego! Buon viaggio!',
+    fallback:
+      'Mi dispiace, posso aiutare solo con argomenti legati ai viaggi e a bookzora.online — non posso parlare d’altro.',
     btnSearch: 'Cerca voli',
     btnClaims: 'Rimborsi volo',
     btnRoute: (from, to) => `Cerca ${from} → ${to}`,
@@ -425,6 +443,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Sağ üstten 34+ para birimi ve küre simgesinden ülke/dil değiştirebilirsiniz.',
     booking: 'Son rezervasyon ve ödeme doğrudan havayolu veya partner sitede tamamlanır.',
     thanks: 'Rica ederim! İyi yolculuklar!',
+    fallback:
+      'Üzgünüm, yalnızca seyahat ve bookzora.online ile ilgili konularda yardımcı olabilirim; farklı konularda sohbet edemiyorum.',
     btnSearch: 'Uçuş ara',
     btnClaims: 'Tazminat talebi',
     btnRoute: (from, to) => `${from} → ${to} ara`,
@@ -441,6 +461,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Pilih 34+ mata wang di kanan atas dan gunakan ikon glob untuk negara serta bahasa.',
     booking: 'Tempahan dan bayaran akhir dibuat terus di laman syarikat penerbangan atau rakan kongsi.',
     thanks: 'Sama-sama! Semoga perjalanan anda selamat.',
+    fallback:
+      'Maaf, saya hanya boleh membantu hal berkaitan perjalanan dan bookzora.online — tidak dapat berbual tentang topik lain.',
     btnSearch: 'Cari penerbangan',
     btnClaims: 'Tuntutan lewat',
     btnRoute: (from, to) => `Cari ${from} → ${to}`,
@@ -457,6 +479,8 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'Ubah 34+ mata uang di kanan atas dan ketuk ikon bola dunia untuk negara serta bahasa.',
     booking: 'Pemesanan dan pembayaran akhir berlangsung langsung di situs maskapai atau mitra.',
     thanks: 'Sama-sama! Selamat menikmati perjalanan Anda.',
+    fallback:
+      'Maaf, saya hanya bisa membantu seputar perjalanan dan bookzora.online — tidak dapat membahas topik di luar itu.',
     btnSearch: 'Cari penerbangan',
     btnClaims: 'Klaim keterlambatan',
     btnRoute: (from, to) => `Cari ${from} → ${to}`,
@@ -473,9 +497,137 @@ const REPLY_PACKS: Record<ZoraReplyLang, ReplyPack> = {
     currency: 'เปลี่ยนสกุลเงินกว่า 34 สกุลได้ที่มุมขวาบน และแตะไอคอนลูกโลกเพื่อเลือกประเทศและภาษา',
     booking: 'การจองและชำระเงินขั้นสุดท้ายทำโดยตรงบนเว็บไซต์สายการบินหรือพาร์ทเนอร์',
     thanks: 'ยินดีครับ! ขอให้เดินทางปลอดภัยและสนุกกับการเดินทาง',
+    fallback:
+      'ขออภัยครับ ฉันสามารถช่วยได้เฉพาะเรื่องการเดินทางและ bookzora.online เท่านั้น ไม่สามารถสนทนาเรื่องอื่นได้ครับ',
     btnSearch: 'ค้นหาเที่ยวบิน',
     btnClaims: 'เคลมเที่ยวบิน',
     btnRoute: (from, to) => `ค้นหา ${from} → ${to}`,
+  },
+};
+
+const COMING_SOON_REPLIES: Record<
+  ZoraReplyLang,
+  { hotel: string; transport: string }
+> = {
+  en: {
+    hotel:
+      "I'm really sorry, hotel booking isn't live on bookzora.online just yet — we're working on it and launching soon! In the meantime, I'd be happy to help you find a great flight.",
+    transport:
+      "I'm sorry, we don't offer bus, train, cab, or car rental bookings just yet — we're starting with flights first and adding more travel options soon! Would you like to compare flights instead?",
+  },
+  hinglish: {
+    hotel:
+      'Maaf kijiyega! Abhi hamari website par hotel booking shuru nahi hui hai — hum is par kaam kar rahe hain aur jald hi yeh suvidha laane wale hain. Tab tak main aapko sasti flight dhoondhne mein madad kar sakta hoon!',
+    transport:
+      'Maaf kijiyega! Abhi bookzora.online par sirf flights ki suvidha hai — hum jald hi bus, train aur cab booking bhi shuru karne wale hain. Filhaal agar aapko flight dekhni ho to batayein!',
+  },
+  hi: {
+    hotel:
+      'माफ़ कीजिएगा! अभी हमारी वेबसाइट पर होटल बुकिंग शुरू नहीं हुई है — हम जल्द ही यह सुविधा लाने वाले हैं। तब तक मैं आपको सस्ती फ़्लाइट ढूँढने में मदद कर सकता हूँ!',
+    transport:
+      'माफ़ कीजिएगा! अभी bookzora.online पर केवल फ़्लाइट्स उपलब्ध हैं — बस, ट्रेन और कैब बुकिंग हम जल्द शुरू करने वाले हैं। क्या मैं आपकी फ़्लाइट खोजने में मदद करूँ?',
+  },
+  ne: {
+    hotel:
+      'माफ गर्नुहोला! अहिले हाम्रो वेबसाइटमा होटल बुकिङ सुरु भएको छैन — हामी छिट्टै यो सुविधा ल्याउँदै छौं। अहिले म तपाईंलाई उडान खोज्न मद्दत गर्न सक्छु!',
+    transport:
+      'माफ गर्नुहोला! अहिले हामीसँग केवल उडान खोज्ने सुविधा छ — बस, ट्रेन र ट्याक्सी बुकिङ छिट्टै आउँदै छ।',
+  },
+  ar: {
+    hotel:
+      'نعتذر منك! خدمة حجز الفنادق غير متاحة على bookzora.online حالياً — نعمل على إطلاقها قريباً. في الوقت الحالي يسعدني مساعدتك في العثور على أفضل رحلات الطيران.',
+    transport:
+      'نعتذر منك! نوفر حالياً مقارنة رحلات الطيران فقط، وسنضيف الحافلات والقطارات وتأجير السيارات قريباً.',
+  },
+  ur: {
+    hotel:
+      'معذرت خواہ ہیں! ابھی ہماری ویب سائٹ پر ہوٹل بکنگ شروع نہیں ہوئی ہے — ہم جلد یہ سہولت لا رہے ہیں۔ فی الحال میں آپ کو سستی پرواز تلاش کرنے میں مدد کر سکتا ہوں۔',
+    transport:
+      'معذرت خواہ ہیں! ابھی صرف فلائٹس دستیاب ہیں، بس اور ٹرین کی بکنگ جلد شامل کی جائے گی۔',
+  },
+  bn: {
+    hotel:
+      'দুঃখিত! আমাদের ওয়েবসাইটে এখনো হোটেল বুকিং শুরু হয়নি — আমরা খুব শীঘ্রই এই সুবিধা চালু করছি। আপাতত ফ্লাইট খুঁজতে সাহায্য করতে পারি!',
+    transport:
+      'দুঃখিত! এখন শুধু ফ্লাইট তুলনার সুবিধা আছে — বাস, ট্রেন ও ক্যাব বুকিং শীঘ্রই আসছে।',
+  },
+  zh: {
+    hotel:
+      '非常抱歉！bookzora.online 目前尚未上线酒店预订功能，我们正在筹备中，很快就会推出。现在我可以先帮您查找低价航班！',
+    transport:
+      '非常抱歉！目前我们仅提供航班比价服务，巴士、火车和用车服务将在不久后上线。',
+  },
+  ja: {
+    hotel:
+      '申し訳ありません。現在 bookzora.online ではホテル予約はまだ開始しておりません。まもなく対応予定ですので、今は航空券探しをお手伝いします。',
+    transport:
+      '申し訳ありません。現在は航空券の比較のみ対応しており、バス・電車・レンタカーは今後追加予定です。',
+  },
+  ko: {
+    hotel:
+      '죄송합니다! 현재 bookzora.online에서는 호텔 예약 서비스가 아직 시작되지 않았으며 곧 출시 예정입니다. 지금은 항공권 검색을 도와드릴 수 있습니다.',
+    transport:
+      '죄송합니다! 현재는 항공권 비교만 지원하며, 버스·기차·렌터카 서비스는 곧 추가될 예정입니다.',
+  },
+  es: {
+    hotel:
+      'Lo sentimos, la reserva de hoteles aún no está disponible en bookzora.online — ¡estamos trabajando para lanzarla muy pronto! Mientras tanto puedo ayudarte a buscar vuelos.',
+    transport:
+      'Lo sentimos, por ahora solo comparamos vuelos; pronto añadiremos autobuses, trenes y alquiler de coches.',
+  },
+  fr: {
+    hotel:
+      'Désolé, la réservation d’hôtels n’est pas encore disponible sur bookzora.online — nous la préparons très prochainement ! En attendant, je peux vous aider à trouver un vol.',
+    transport:
+      'Désolé, nous proposons pour l’instant uniquement les vols ; bus, trains et voitures arriveront bientôt.',
+  },
+  de: {
+    hotel:
+      'Tut mir leid, Hotelbuchungen sind auf bookzora.online noch nicht verfügbar — wir starten diesen Service bald! Bis dahin helfe ich Ihnen gern bei der Flugsuche.',
+    transport:
+      'Tut mir leid, aktuell bieten wir nur Flüge an; Bus, Bahn und Mietwagen folgen in Kürze.',
+  },
+  pt: {
+    hotel:
+      'Desculpe! A reserva de hotéis ainda não começou no bookzora.online — em breve teremos essa novidade. Enquanto isso, posso ajudar a comparar voos!',
+    transport:
+      'Desculpe! Por enquanto oferecemos apenas voos; ônibus, trens e carros chegarão em breve.',
+  },
+  ru: {
+    hotel:
+      'Извините, бронирование отелей на bookzora.online пока не запущено — мы скоро добавим эту услугу! А пока я с радостью помогу найти выгодный авиабилет.',
+    transport:
+      'Извините, сейчас доступны только авиабилеты — автобусы, поезда и аренда авто появятся скоро.',
+  },
+  it: {
+    hotel:
+      'Ci dispiace! La prenotazione hotel non è ancora attiva su bookzora.online — arriverà presto. Nel frattempo posso aiutarti a cercare un volo!',
+    transport:
+      'Ci dispiace! Al momento confrontiamo solo voli; autobus, treni e auto arriveranno presto.',
+  },
+  tr: {
+    hotel:
+      'Üzgünüz! bookzora.online üzerinde otel rezervasyonu henüz başlamadı, çok yakında hizmete açıyoruz. Şimdilik uçuş aramanıza yardımcı olabilirim!',
+    transport:
+      'Üzgünüz! Şu anda yalnızca uçuş karşılaştırma hizmeti veriyoruz; otobüs ve tren seçenekleri yakında eklenecek.',
+  },
+  ms: {
+    hotel:
+      'Maaf ya! Tempahan hotel belum bermula di bookzora.online — kami akan melancarkannya tidak lama lagi. Buat masa ini, saya boleh bantu anda cari penerbangan murah!',
+    transport:
+      'Maaf ya! Buat masa ini kami hanya menawarkan perbandingan penerbangan; bas, kereta api dan kereta sewa akan menyusul.',
+  },
+  id: {
+    hotel:
+      'Mohon maaf! Pemesanan hotel belum tersedia di bookzora.online — kami segera menghadirkannya. Sementara itu, saya siap bantu carikan tiket pesawat terbaik!',
+    transport:
+      'Mohon maaf! Saat ini kami baru melayani perbandingan penerbangan; bus, kereta, dan sewa mobil segera hadir.',
+  },
+  th: {
+    hotel:
+      'ขออภัยครับ! ขณะนี้ bookzora.online ยังไม่เปิดให้บริการจองโรงแรม แต่เรากำลังจะเปิดเร็วๆ นี้ ตอนนี้ผมช่วยหาตั๋วเครื่องบินราคาดีให้ก่อนได้นะครับ',
+    transport:
+      'ขออภัยครับ! ตอนนี้ให้บริการเปรียบเทียบเฉพาะเที่ยวบินเท่านั้น รถบัส รถไฟ และรถเช่าจะเพิ่มเร็วๆ นี้ครับ',
   },
 };
 
@@ -529,7 +681,7 @@ export function detectReplyLanguage(
   // Latin-script common language hints
   const low = text.toLowerCase();
   if (
-    /\b(namaste|kaise|kya|hai|hain|nahi|chahiye|batao|bataiye|sasti|sasta|shukriya|dhanyavad|karna|karein|kahan|mujhe|aap|mera|meri|se\s+[a-z]|bhasha|saman|khadi|desh|paisa|rupay|wala|wali)\b/.test(
+    /\b(namaste|kaise|kya|hai|hain|nahi|chahiye|batao|bataiye|sasti|sasta|shukriya|dhanyavad|karna|karein|kahan|mujhe|aap|mera|meri|se\s+[a-z]|bhasha|saman|khadi|desh|paisa|rupay|wala|wali|kamra|chahie|hoga|hogi|kab|milega|maaf)\b/.test(
       low
     )
   ) {
@@ -675,6 +827,41 @@ export function getZoraReply(
           route: matchedRoute,
         },
       ],
+    };
+  }
+
+  // 1b. Hotels / stays (warm, honest human-style customer care reply — checked BEFORE generic "book"!)
+  if (
+    /\b(hotel|hotels|resort|resorts|stay|stays|room|rooms|kamra|hostel|lodge|villa|airbnb|motel|accommodation|hoteles|hôtel|hôtels|hotéis|albergo|otel)\b/.test(
+      raw
+    ) ||
+    /(होटल|कमरा|रिसॉर्ट|फंडक|فندق|ہوٹل|کمرہ|হোটেল|রুম|酒店|宾馆|飯店|ホテル|宿泊|호텔|отель|гостиниц|โรงแรม|ที่พัก)/.test(
+      raw
+    )
+  ) {
+    return {
+      lang,
+      text: COMING_SOON_REPLIES[lang].hotel,
+      actions: [
+        { type: 'search', label: pack.btnSearch },
+        { type: 'guide', label: pack.btnIndia, slug: 'india' },
+      ],
+    };
+  }
+
+  // 1c. Bus / train / cab / car rental (warm, honest human-style customer care reply)
+  if (
+    /\b(bus|buses|train|trains|railway|railways|irctc|cab|cabs|taxi|taxis|car rental|rent a car|car hire|autobús|autobus|tren|voiture|mietwagen|carro|otobüs)\b/.test(
+      raw
+    ) ||
+    /(बस|ट्रेन|रेल|टैक्सी|कार|حافلة|قطار|تاكسي|سيارة|بس|ٹرین|ٹیکسی|বাস|ট্রেন|ট্যাক্সি|巴士|火车|打车|租车|バス|電車|タクシー|버스|기차|택시|автобус|поезд|такси|รถบัส|รถไฟ|แท็กซี่)/.test(
+      raw
+    )
+  ) {
+    return {
+      lang,
+      text: COMING_SOON_REPLIES[lang].transport,
+      actions: [{ type: 'search', label: pack.btnSearch }],
     };
   }
 
