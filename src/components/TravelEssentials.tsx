@@ -1,12 +1,16 @@
 import { ArrowRight, ExternalLink, Luggage, ShieldAlert } from 'lucide-react';
 import { AFFILIATE_LINK_PROPS, PARTNERS } from '../config/partners';
+import { CurrencyCode } from '../data/routes';
+import { buildCurrencySafeOutboundUrl } from '../utils/outboundCurrency';
 
 interface TravelEssentialsProps {
   onOpenClaims: () => void;
+  currency?: CurrencyCode;
 }
 
-export function TravelEssentials({ onOpenClaims }: TravelEssentialsProps) {
+export function TravelEssentials({ onOpenClaims, currency }: TravelEssentialsProps) {
   const storagePartner = PARTNERS.storage.radical;
+  const storageHref = buildCurrencySafeOutboundUrl(storagePartner.url, currency);
 
   return (
     <section
@@ -43,7 +47,7 @@ export function TravelEssentials({ onOpenClaims }: TravelEssentialsProps) {
         </div>
 
         <a
-          href={storagePartner.url}
+          href={storageHref}
           {...AFFILIATE_LINK_PROPS}
           className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#EFF6FF] px-4 text-[13px] font-bold text-[#0B5ED7] border border-[#BFDBFE] hover:bg-[#0B5ED7] hover:text-white hover:border-[#0B5ED7] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]"
         >

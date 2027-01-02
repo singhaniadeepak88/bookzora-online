@@ -192,7 +192,7 @@ export function RouteGuidePage({
         </div>
       </main>
 
-      <Footer language={language} onOpenBlog={onOpenBlog} />
+      <Footer language={language} currency={currency} onOpenBlog={onOpenBlog} />
     </div>
   );
 }

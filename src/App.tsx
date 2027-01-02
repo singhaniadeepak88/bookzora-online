@@ -37,6 +37,13 @@ import {
   getSouthAsiaSlugFromPathname,
 } from './data/southAsiaRoutes';
 import {
+  CURRENCY_MANUAL_KEY,
+  CURRENCY_STORAGE_KEY,
+  installGlobalOutboundCurrencyGuard,
+  persistActiveCurrency,
+  syncOutboundAnchorsCurrency,
+} from './utils/outboundCurrency';
+import {
   applyDocumentLanguage,
   COUNTRY_STORAGE_KEY,
   CountryOption,
@@ -45,9 +52,6 @@ import {
   LANGUAGE_STORAGE_KEY,
   LanguageCode,
 } from './utils/i18n';
-
-const CURRENCY_STORAGE_KEY = 'bookzora_currency';
-const CURRENCY_MANUAL_KEY = 'bookzora_currency_manual';
 
 function isValidCurrency(code: string | null): code is CurrencyCode {
   if (!code) return false;
@@ -61,8 +65,12 @@ function getInitialCurrency(onResults: boolean): CurrencyCode {
     if (isValidCurrency(urlCurrency)) {
       return urlCurrency;
     }
-    const saved = sessionStorage.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() ?? null;
-    const isManual = sessionStorage.getItem(CURRENCY_MANUAL_KEY) === '1';
+    const saved =
+      (sessionStorage.getItem(CURRENCY_STORAGE_KEY) ??
+        localStorage.getItem(CURRENCY_STORAGE_KEY))?.toUpperCase() ?? null;
+    const isManual =
+      sessionStorage.getItem(CURRENCY_MANUAL_KEY) === '1' ||
+      localStorage.getItem(CURRENCY_MANUAL_KEY) === '1';
     if (isValidCurrency(saved) && (isManual || onResults)) {
       return saved;
     }
@@ -76,10 +84,13 @@ function hasManualOrUrlCurrency(): boolean {
   try {
     const params = new URLSearchParams(window.location.search);
     if (isValidCurrency(params.get('currency')?.toUpperCase() ?? null)) return true;
-    if (
-      sessionStorage.getItem(CURRENCY_MANUAL_KEY) === '1' &&
-      isValidCurrency(sessionStorage.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() ?? null)
-    ) {
+    const isManual =
+      sessionStorage.getItem(CURRENCY_MANUAL_KEY) === '1' ||
+      localStorage.getItem(CURRENCY_MANUAL_KEY) === '1';
+    const saved =
+      (sessionStorage.getItem(CURRENCY_STORAGE_KEY) ??
+        localStorage.getItem(CURRENCY_STORAGE_KEY))?.toUpperCase() ?? null;
+    if (isManual && isValidCurrency(saved)) {
       return true;
     }
   } catch {
@@ -117,8 +128,19 @@ export default function App() {
   );
 
   const searchCardRef = useRef<HTMLDivElement>(null);
+  const currencyRef = useRef<CurrencyCode>(currency);
   const userOverrodeRegion = useRef(Boolean(getSavedCountry()));
   const userOverrodeCurrency = useRef(hasManualOrUrlCurrency());
+
+  useEffect(() => {
+    currencyRef.current = currency;
+    persistActiveCurrency(currency);
+    syncOutboundAnchorsCurrency(currency);
+  }, [currency]);
+
+  useEffect(() => {
+    return installGlobalOutboundCurrencyGuard(() => currencyRef.current);
+  }, []);
 
   useEffect(() => {
     applyDocumentLanguage(language);
@@ -166,11 +188,7 @@ export default function App() {
       }
       if (!userOverrodeCurrency.current) {
         setCurrency(detected.currency);
-        try {
-          sessionStorage.setItem(CURRENCY_STORAGE_KEY, detected.currency);
-        } catch {
-          // ignore storage restrictions
-        }
+        persistActiveCurrency(detected.currency);
       }
     });
 
@@ -183,10 +201,10 @@ export default function App() {
 
   function handleCurrencyChange(next: CurrencyCode) {
     userOverrodeCurrency.current = true;
+    currencyRef.current = next;
     setCurrency(next);
+    persistActiveCurrency(next, true);
     try {
-      sessionStorage.setItem(CURRENCY_STORAGE_KEY, next);
-      sessionStorage.setItem(CURRENCY_MANUAL_KEY, '1');
       const url = new URL(window.location.href);
       url.searchParams.set('currency', next);
       window.history.replaceState({}, '', url.toString());
@@ -245,11 +263,7 @@ export default function App() {
 
   function handleBackHome() {
     const query = userOverrodeCurrency.current ? `?currency=${encodeURIComponent(currency)}` : '';
-    try {
-      sessionStorage.setItem(CURRENCY_STORAGE_KEY, currency);
-    } catch {
-      // ignore
-    }
+    persistActiveCurrency(currency);
     window.location.assign(`/${query}`);
   }
 
@@ -422,7 +436,7 @@ export default function App() {
           language={language}
           cardRef={searchCardRef}
         />
-        <TravelEssentials onOpenClaims={handleOpenClaims} />
+        <TravelEssentials onOpenClaims={handleOpenClaims} currency={currency} />
         <TrustBadges language={language} />
         <PopularRoutes
           regionKey={regionKey}
@@ -442,7 +456,7 @@ export default function App() {
         />
       </main>
 
-      <Footer language={language} onOpenBlog={handleOpenBlog} />
+      <Footer language={language} currency={currency} onOpenBlog={handleOpenBlog} />
       <ZoraAssistant
         language={language}
         onSelectRoute={handleSelectRoute}

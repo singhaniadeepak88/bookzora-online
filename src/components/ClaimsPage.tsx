@@ -4,6 +4,7 @@ import { AFFILIATE_LINK_PROPS, PARTNERS } from '../config/partners';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { CountryOption, LanguageCode } from '../utils/i18n';
+import { buildCurrencySafeOutboundUrl } from '../utils/outboundCurrency';
 
 interface ClaimsPageProps {
   currency: CurrencyCode;
@@ -93,7 +94,7 @@ export function ClaimsPage({
                   </div>
 
                   <a
-                    href={partner.url}
+                    href={buildCurrencySafeOutboundUrl(partner.url, currency)}
                     {...AFFILIATE_LINK_PROPS}
                     className="mt-5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B5ED7] px-4 text-[13px] font-bold text-white hover:bg-[#084298] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7]"
                   >
@@ -111,7 +112,7 @@ export function ClaimsPage({
         </div>
       </main>
 
-      <Footer language={language} onOpenBlog={onOpenBlog} />
+      <Footer language={language} currency={currency} onOpenBlog={onOpenBlog} />
     </div>
   );
 }

@@ -1,14 +1,17 @@
 import { ExternalLink, Mail } from 'lucide-react';
 import { AFFILIATE_LINK_PROPS, PARTNERS } from '../config/partners';
+import { CurrencyCode } from '../data/routes';
 import { getTranslations, LanguageCode } from '../utils/i18n';
+import { buildCurrencySafeOutboundUrl } from '../utils/outboundCurrency';
 import { TelegramIcon } from './TelegramIcon';
 
 interface FooterProps {
   language?: LanguageCode;
+  currency?: CurrencyCode;
   onOpenBlog?: () => void;
 }
 
-export function Footer({ language = 'en', onOpenBlog }: FooterProps) {
+export function Footer({ language = 'en', currency, onOpenBlog }: FooterProps) {
   const t = getTranslations(language);
 
   return (
@@ -120,7 +123,7 @@ export function Footer({ language = 'en', onOpenBlog }: FooterProps) {
               </h2>
               <div data-bookzora-footer-link-list="true" className="mt-2.5 flex flex-col gap-2">
                 <a
-                  href={PARTNERS.claims.airhelp.url}
+                  href={buildCurrencySafeOutboundUrl(PARTNERS.claims.airhelp.url, currency)}
                   {...AFFILIATE_LINK_PROPS}
                   data-bookzora-footer-link="true"
                   className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/90 hover:text-[#60A5FA] transition-colors w-fit"
@@ -129,7 +132,7 @@ export function Footer({ language = 'en', onOpenBlog }: FooterProps) {
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" />
                 </a>
                 <a
-                  href={PARTNERS.claims.compensair.url}
+                  href={buildCurrencySafeOutboundUrl(PARTNERS.claims.compensair.url, currency)}
                   {...AFFILIATE_LINK_PROPS}
                   data-bookzora-footer-link="true"
                   className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/90 hover:text-[#60A5FA] transition-colors w-fit"

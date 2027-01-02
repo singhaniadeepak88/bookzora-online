@@ -315,7 +315,7 @@ export function BlogPage({
         )}
       </main>
 
-      <Footer language={language} onOpenBlog={onOpenBlog} />
+      <Footer language={language} currency={currency} onOpenBlog={onOpenBlog} />
     </div>
   );
 }

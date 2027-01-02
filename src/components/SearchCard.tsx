@@ -21,6 +21,10 @@ import {
 } from 'lucide-react';
 import { CurrencyCode } from '../data/routes';
 import {
+  buildCurrencySafeOutboundUrl,
+  persistActiveCurrency,
+} from '../utils/outboundCurrency';
+import {
   AFFILIATE_LINK_PROPS,
   PARTNERS,
   UPCOMING_HOTEL_PARTNERS,
@@ -453,11 +457,7 @@ export function SearchCard({
       infants,
       cabinClass,
     });
-    try {
-      sessionStorage.setItem('bookzora_currency', currency);
-    } catch {
-      // ignore storage restrictions
-    }
+    persistActiveCurrency(currency);
     window.location.assign(url);
   }
 
@@ -670,7 +670,7 @@ export function SearchCard({
                       Fulfilled via partner
                     </span>
                     <a
-                      href={url}
+                      href={buildCurrencySafeOutboundUrl(url, currency)}
                       {...AFFILIATE_LINK_PROPS}
                       className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#0B5ED7] hover:text-[#084298] hover:underline underline-offset-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7] rounded"
                     >

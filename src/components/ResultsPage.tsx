@@ -6,6 +6,10 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { ResultsDateSlider } from './ResultsDateSlider';
 import { CountryOption, LanguageCode } from '../utils/i18n';
+import {
+  buildCurrencySafeOutboundUrl,
+  persistActiveCurrency,
+} from '../utils/outboundCurrency';
 
 interface ResultsPageProps {
   currency: CurrencyCode;
@@ -36,9 +40,13 @@ export function ResultsPage({
       if (!urlCurrency && currency) {
         url.searchParams.set('currency', currency.toUpperCase());
         window.history.replaceState({}, '', url.toString());
+        persistActiveCurrency(currency);
       } else if (urlCurrency && urlCurrency !== url.searchParams.get('currency')) {
         url.searchParams.set('currency', urlCurrency);
         window.history.replaceState({}, '', url.toString());
+        persistActiveCurrency(urlCurrency);
+      } else if (urlCurrency) {
+        persistActiveCurrency(urlCurrency);
       }
     } catch {
       // ignore URL errors
@@ -72,6 +80,7 @@ export function ResultsPage({
 
   function handleCurrencySelect(next: CurrencyCode) {
     onCurrencyChange(next);
+    persistActiveCurrency(next, true);
     const url = new URL(window.location.href);
     url.searchParams.set('currency', next.toUpperCase());
     window.location.replace(url.toString());
@@ -172,7 +181,7 @@ export function ResultsPage({
                 className="flex flex-wrap items-center gap-2 shrink-0"
               >
                 <a
-                  href={PARTNERS.claims.airhelp.url}
+                  href={buildCurrencySafeOutboundUrl(PARTNERS.claims.airhelp.url, currency)}
                   {...AFFILIATE_LINK_PROPS}
                   data-bookzora-claims-btn="primary"
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 text-[12.5px] font-bold text-[#0B5ED7] hover:bg-[#0B5ED7] hover:text-white hover:border-[#0B5ED7] transition-colors whitespace-nowrap"
@@ -181,7 +190,7 @@ export function ResultsPage({
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
                 <a
-                  href={PARTNERS.claims.compensair.url}
+                  href={buildCurrencySafeOutboundUrl(PARTNERS.claims.compensair.url, currency)}
                   {...AFFILIATE_LINK_PROPS}
                   data-bookzora-claims-btn="secondary"
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-[12.5px] font-bold text-[#1E293B] hover:border-[#0B5ED7] hover:text-[#0B5ED7] transition-colors whitespace-nowrap"
@@ -195,7 +204,7 @@ export function ResultsPage({
         </div>
       </main>
 
-      <Footer language={language} />
+      <Footer language={language} currency={currency} />
     </div>
   );
 }
