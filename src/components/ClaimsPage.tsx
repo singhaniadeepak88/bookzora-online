@@ -13,6 +13,7 @@ interface ClaimsPageProps {
   onCountryChange: (country: CountryOption) => void;
   onLanguageChange: (lang: LanguageCode) => void;
   onBackHome: () => void;
+  onOpenBlog?: () => void;
 }
 
 export function ClaimsPage({
@@ -23,6 +24,7 @@ export function ClaimsPage({
   onCountryChange,
   onLanguageChange,
   onBackHome,
+  onOpenBlog,
 }: ClaimsPageProps) {
   const claimPartners = [PARTNERS.claims.airhelp, PARTNERS.claims.compensair];
 
@@ -36,6 +38,7 @@ export function ClaimsPage({
         onCountryChange={onCountryChange}
         onLanguageChange={onLanguageChange}
         onFlightsClick={onBackHome}
+        onGuidesClick={onOpenBlog}
       />
 
       <main className="flex-1 w-full">
@@ -108,7 +111,7 @@ export function ClaimsPage({
         </div>
       </main>
 
-      <Footer />
+      <Footer language={language} onOpenBlog={onOpenBlog} />
     </div>
   );
 }

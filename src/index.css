@@ -149,6 +149,25 @@ header[data-bookzora-header] button[data-bookzora-flights-link] {
   flex-shrink: 0 !important;
 }
 
+header[data-bookzora-header] a[data-bookzora-guides-link] {
+  display: none !important;
+  margin: 0 !important;
+  padding: 8px 4px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: #334155 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+header[data-bookzora-header] a[data-bookzora-guides-link]:hover {
+  color: #0b5ed7 !important;
+}
+
 header[data-bookzora-header] [data-bookzora-controls-group] {
   display: flex !important;
   align-items: center !important;
@@ -156,6 +175,57 @@ header[data-bookzora-header] [data-bookzora-controls-group] {
   margin: 0 !important;
   padding: 0 !important;
   flex-shrink: 0 !important;
+}
+
+header[data-bookzora-header] [data-bookzora-telegram-wrap] {
+  display: none !important;
+  position: relative !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+header[data-bookzora-header] a[data-bookzora-telegram-btn] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #f8fafc !important;
+  color: #334155 !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+header[data-bookzora-header] a[data-bookzora-telegram-btn]:hover {
+  border-color: #229ed9 !important;
+  background-color: #f0f9ff !important;
+  color: #229ed9 !important;
+}
+
+header[data-bookzora-header] a[data-bookzora-telegram-btn] svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+}
+
+header[data-bookzora-header] span[data-bookzora-telegram-label] {
+  display: none !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+header[data-bookzora-header] span[data-bookzora-telegram-tooltip] {
+  display: none !important;
 }
 
 header[data-bookzora-header] button[data-bookzora-globe-btn] {
@@ -255,6 +325,45 @@ header[data-bookzora-header] input[data-bookzora-globe-search] {
   header[data-bookzora-header] button[data-bookzora-flights-link] {
     display: inline-flex !important;
     align-items: center !important;
+  }
+
+  header[data-bookzora-header] a[data-bookzora-guides-link] {
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  header[data-bookzora-header] [data-bookzora-telegram-wrap] {
+    display: inline-flex !important;
+  }
+
+  header[data-bookzora-header] span[data-bookzora-telegram-tooltip] {
+    display: block !important;
+    position: absolute !important;
+    top: 100% !important;
+    inset-inline-end: 0 !important;
+    margin-top: 8px !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    pointer-events: none !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22) !important;
+    z-index: 50 !important;
+  }
+}
+
+@media (min-width: 768px) {
+  header[data-bookzora-header] a[data-bookzora-telegram-btn] {
+    width: auto !important;
+    padding: 0 11px !important;
+  }
+
+  header[data-bookzora-header] span[data-bookzora-telegram-label] {
+    display: inline !important;
   }
 }
 
@@ -595,6 +704,80 @@ footer[data-bookzora-footer] [data-bookzora-footer-tagline] {
   color: #cbd5e1 !important;
 }
 
+footer[data-bookzora-footer] [data-bookzora-footer-community] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 16px 0 0 0 !important;
+  padding: 0 !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-email] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  color: #cbd5e1 !important;
+  text-decoration: none !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-email]:hover {
+  color: #ffffff !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-email] svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+footer[data-bookzora-footer] span[data-bookzora-footer-divider] {
+  display: inline-block !important;
+  width: 1px !important;
+  height: 14px !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-telegram] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 10px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-telegram]:hover {
+  border-color: rgba(34, 158, 217, 0.72) !important;
+  background-color: rgba(34, 158, 217, 0.16) !important;
+  color: #229ed9 !important;
+}
+
+footer[data-bookzora-footer] a[data-bookzora-footer-telegram] svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+footer[data-bookzora-footer] [data-bookzora-footer-cols] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
 footer[data-bookzora-footer] [data-bookzora-footer-links] {
   display: block !important;
   margin: 0 !important;
@@ -795,6 +978,11 @@ aside[data-bookzora-claims-banner] a[data-bookzora-claims-btn] svg {
     align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 24px !important;
+  }
+
+  footer[data-bookzora-footer] [data-bookzora-footer-cols] {
+    flex-direction: row !important;
+    gap: 40px !important;
   }
 
   aside[data-bookzora-claims-banner] {

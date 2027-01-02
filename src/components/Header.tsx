@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { CURRENCIES, CurrencyCode } from '../data/routes';
+import { TelegramIcon } from './TelegramIcon';
 import {
   COUNTRIES,
   CountryOption,
@@ -22,6 +23,7 @@ interface HeaderProps {
   currency: CurrencyCode;
   onCurrencyChange: (code: CurrencyCode) => void;
   onFlightsClick: () => void;
+  onGuidesClick?: () => void;
   countryCode?: string;
   language?: LanguageCode;
   onCountryChange?: (country: CountryOption) => void;
@@ -34,6 +36,7 @@ export function Header({
   currency,
   onCurrencyChange,
   onFlightsClick,
+  onGuidesClick,
   countryCode = 'US',
   language = 'en',
   onCountryChange,
@@ -133,7 +136,10 @@ export function Header({
               window.location.pathname === '/results' ||
               window.location.pathname.startsWith('/results/') ||
               window.location.pathname === '/claims' ||
-              window.location.pathname.startsWith('/claims/')
+              window.location.pathname.startsWith('/claims/') ||
+              window.location.pathname === '/blog' ||
+              window.location.pathname.startsWith('/blog/') ||
+              window.location.pathname.startsWith('/flights/')
             ) {
               onFlightsClick();
             } else {
@@ -176,7 +182,45 @@ export function Header({
             {t.flights}
           </button>
 
+          <a
+            href="/blog"
+            data-bookzora-guides-link="true"
+            onClick={(e) => {
+              if (onGuidesClick) {
+                e.preventDefault();
+                onGuidesClick();
+              }
+            }}
+            className="hidden sm:inline-flex text-[14px] font-semibold text-[#334155] hover:text-[#0B5ED7] transition-colors whitespace-nowrap shrink-0 py-2 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5ED7] rounded-md"
+          >
+            Travel Guides
+          </a>
+
           <div data-bookzora-controls-group="true" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="relative hidden sm:inline-flex group" data-bookzora-telegram-wrap="true">
+              <a
+                href="https://t.me/bookzora_online"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Join Bookzora on Telegram"
+                title="Join our Telegram for fare alerts"
+                data-bookzora-telegram-btn="true"
+                className="inline-flex h-9 w-9 md:w-auto md:px-2.5 items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] text-[#334155] hover:border-[#229ED9] hover:text-[#229ED9] hover:bg-[#F0F9FF] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"
+              >
+                <TelegramIcon className="h-4 w-4 shrink-0" />
+                <span data-bookzora-telegram-label="true" className="hidden md:inline text-[12px] font-semibold whitespace-nowrap leading-none">
+                  Join Deals
+                </span>
+              </a>
+              <span
+                role="tooltip"
+                data-bookzora-telegram-tooltip="true"
+                className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute top-full end-0 mt-2 whitespace-nowrap rounded-lg bg-[#0F172A] px-2.5 py-1.5 text-[11px] font-medium text-white shadow-[0_6px_18px_rgba(15,23,42,0.22)] z-50"
+              >
+                Join our Telegram for fare alerts
+              </span>
+            </div>
+
             <div className="relative" ref={globeRef}>
               <button
                 type="button"

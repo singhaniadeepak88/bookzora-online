@@ -28,6 +28,9 @@ import { FestivalBanner } from './components/FestivalBanner';
 import { ZoraAssistant } from './components/ZoraAssistant';
 import { SouthAsiaRoutes } from './components/SouthAsiaRoutes';
 import { RouteGuidePage } from './components/RouteGuidePage';
+import { BlogPage } from './components/BlogPage';
+import { TravelGuidesPreview } from './components/TravelGuidesPreview';
+import { getBlogSlugFromPathname } from './data/travelGuides';
 import {
   CorridorSlug,
   getSouthAsiaGuide,
@@ -125,6 +128,7 @@ export default function App() {
   const onClaimsPage = isClaimsPathname(pathname);
   const guideSlug = getSouthAsiaSlugFromPathname(pathname);
   const activeGuide = getSouthAsiaGuide(guideSlug);
+  const blogRoute = getBlogSlugFromPathname(pathname);
 
   // Sync route on browser back/forward navigation
   useEffect(() => {
@@ -148,7 +152,7 @@ export default function App() {
 
   // Silent country detection (/api/geo -> ipwho.is -> ipapi.co) on homepage load
   useEffect(() => {
-    if (onResultsPage || onClaimsPage || activeGuide) return;
+    if (onResultsPage || onClaimsPage || activeGuide || blogRoute.onBlog) return;
     const controller = new AbortController();
 
     detectUserLocation(controller.signal).then((detected) => {
@@ -171,7 +175,7 @@ export default function App() {
     });
 
     return () => controller.abort();
-  }, [onResultsPage, onClaimsPage, activeGuide]);
+  }, [onResultsPage, onClaimsPage, activeGuide, blogRoute.onBlog]);
 
   function scrollToSearch() {
     searchCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -267,6 +271,18 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function handleOpenBlog() {
+    window.history.pushState({}, '', '/blog');
+    setPathname('/blog');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function handleOpenArticle(slug: string) {
+    window.history.pushState({}, '', `/blog/${slug}`);
+    setPathname(`/blog/${slug}`);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   function handleSelectRouteFromGuide(route: RouteItem) {
     setFromAirport({
       code: route.fromCode,
@@ -314,6 +330,7 @@ export default function App() {
           onCountryChange={handleCountryChange}
           onLanguageChange={handleLanguageChange}
           onBackHome={handleBackFromClaims}
+          onOpenBlog={handleOpenBlog}
         />
         <ZoraAssistant
           language={language}
@@ -340,6 +357,33 @@ export default function App() {
           onBackHome={handleBackFromClaims}
           onSelectRoute={handleSelectRouteFromGuide}
           onOpenGuide={handleOpenGuide}
+          onOpenBlog={handleOpenBlog}
+        />
+        <ZoraAssistant
+          language={language}
+          onSelectRoute={handleSelectRouteFromGuide}
+          onOpenGuide={handleOpenGuide}
+          onOpenClaims={handleOpenClaims}
+          onFocusSearch={handleBackFromClaims}
+        />
+      </>
+    );
+  }
+
+  if (blogRoute.onBlog) {
+    return (
+      <>
+        <BlogPage
+          articleSlug={blogRoute.slug}
+          currency={currency}
+          countryCode={countryCode}
+          language={language}
+          onCurrencyChange={handleCurrencyChange}
+          onCountryChange={handleCountryChange}
+          onLanguageChange={handleLanguageChange}
+          onBackHome={handleBackFromClaims}
+          onOpenBlog={handleOpenBlog}
+          onOpenArticle={handleOpenArticle}
         />
         <ZoraAssistant
           language={language}
@@ -362,6 +406,7 @@ export default function App() {
         onCountryChange={handleCountryChange}
         onLanguageChange={handleLanguageChange}
         onFlightsClick={scrollToSearch}
+        onGuidesClick={handleOpenBlog}
       />
 
       <FestivalBanner countryCode={countryCode} />
@@ -391,9 +436,13 @@ export default function App() {
           onOpenGuide={handleOpenGuide}
         />
         <WhyBookzora language={language} />
+        <TravelGuidesPreview
+          onOpenBlog={handleOpenBlog}
+          onOpenArticle={handleOpenArticle}
+        />
       </main>
 
-      <Footer language={language} />
+      <Footer language={language} onOpenBlog={handleOpenBlog} />
       <ZoraAssistant
         language={language}
         onSelectRoute={handleSelectRoute}

@@ -21,6 +21,7 @@ interface RouteGuidePageProps {
   onBackHome: () => void;
   onSelectRoute: (route: RouteItem) => void;
   onOpenGuide: (slug: CorridorSlug) => void;
+  onOpenBlog?: () => void;
 }
 
 export function RouteGuidePage({
@@ -34,6 +35,7 @@ export function RouteGuidePage({
   onBackHome,
   onSelectRoute,
   onOpenGuide,
+  onOpenBlog,
 }: RouteGuidePageProps) {
   useEffect(() => {
     const prevTitle = document.title;
@@ -76,6 +78,7 @@ export function RouteGuidePage({
         onCountryChange={onCountryChange}
         onLanguageChange={onLanguageChange}
         onFlightsClick={onBackHome}
+        onGuidesClick={onOpenBlog}
       />
 
       <main className="flex-1 w-full">
@@ -189,7 +192,7 @@ export function RouteGuidePage({
         </div>
       </main>
 
-      <Footer language={language} />
+      <Footer language={language} onOpenBlog={onOpenBlog} />
     </div>
   );
 }
